@@ -1,0 +1,13 @@
+{
+  "name": "NEF-Chat",
+  "short_name": "NEF-Chat",
+  "description": "Neuer Extra Funktioneller Chat",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1F6FBE",
+  "theme_color": "#1358B5",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-192.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

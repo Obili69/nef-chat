@@ -1,0 +1,3606 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NEF-Chat</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1358B5">
+
+<style>
+/* ══ RESET ═══════════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,'MS Sans Serif',Arial,sans-serif;font-size:11px;overflow:hidden;height:100vh;height:100dvh;cursor:default;user-select:none;background:#1F6FBE;}
+
+/* ══ BLISS WALLPAPER ══════════════════════════════════════════════════════ */
+#desktop{
+  position:fixed;inset:0 0 30px 0;
+  background:
+    radial-gradient(ellipse 140% 70% at 50% 108%,#4fa832 0%,#3d9022 18%,#2a7015 30%,transparent 50%),
+    linear-gradient(180deg,#4a9de0 0%,#6ab3ec 20%,#92c8f4 38%,#b8ddf8 50%,#c5e5e0 52%,#9fd87a 58%,#5eb832 68%,#3d9022 80%,#2a7015 100%);
+}
+#desktop::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 30% at 75% 35%,rgba(255,255,255,.18),transparent 60%);}
+
+/* ══ XP WINDOW ═══════════════════════════════════════════════════════════ */
+.xw{position:absolute;background:#ece9d8;border:3px solid #0a246a;border-top-left-radius:6px;border-top-right-radius:6px;box-shadow:1px 1px 0 #7a96df inset,2px 2px 6px rgba(0,0,0,.4);display:flex;flex-direction:column;}
+.xw-tb{background:linear-gradient(180deg,#0A246A 0%,#1358B5 8%,#2B8DE4 38%,#3593E0 50%,#2483D8 62%,#0F65CC 92%,#0A246A 100%);padding:3px 4px 4px;display:flex;align-items:center;gap:3px;border-top-left-radius:4px;border-top-right-radius:4px;border-bottom:1px solid #00318b;flex-shrink:0;}
+.xw-icon{font-size:14px;line-height:1;flex-shrink:0}
+.xw-title{flex:1;color:#fff;font-size:11px;font-weight:bold;text-shadow:1px 1px 1px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.xw-btns{display:flex;gap:2px;flex-shrink:0}
+.xw-btn{width:21px;height:19px;border-radius:3px;font-size:9px;font-weight:bold;cursor:pointer;border:1px solid rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.6);}
+.xw-btn.cls{background:linear-gradient(180deg,#f06050,#cc2010 50%,#a81008)}
+.xw-btn.min{background:linear-gradient(180deg,#f8e878,#c8a818 50%,#a88010)}
+
+/* ══ MENU ════════════════════════════════════════════════════════════════ */
+.xw-menu{background:#ece9d8;border-bottom:1px solid #aca899;padding:2px 4px;display:flex;gap:0;flex-shrink:0;flex-wrap:wrap;}
+.xw-mi{padding:2px 8px;cursor:pointer;border:1px solid transparent;border-radius:2px;white-space:nowrap;}
+.xw-mi:hover{background:#316ac5;color:#fff;border-color:#003197}
+
+/* ══ STATUS BAR ══════════════════════════════════════════════════════════ */
+.xw-sb{border-top:1px solid #aca899;background:#ece9d8;display:flex;flex-shrink:0;}
+.xw-sbp{padding:2px 8px;border-right:1px solid #aca899;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ══ XP CONTROLS ═════════════════════════════════════════════════════════ */
+.xp-btn{background:linear-gradient(180deg,#fff 0%,#ece9d9 40%,#dcdad0 100%);border:1px solid #707070;border-top-color:#d8d8d0;border-left-color:#d0d0c8;padding:3px 10px;font-family:Tahoma,sans-serif;font-size:11px;cursor:pointer;min-width:75px;height:23px;white-space:nowrap;}
+.xp-btn:hover{border-color:#316ac5;background:linear-gradient(180deg,#deeeff 0%,#bcd8fc 100%);}
+.xp-btn:active{background:linear-gradient(180deg,#c0d8f8,#9ec0f0);padding:4px 10px 2px;}
+.xp-btn:disabled{opacity:.5;cursor:default}
+.xp-btn.def{border:2px solid #316ac5;font-weight:bold}
+.xp-in{border:1px solid #7f9db9;border-top-color:#3c7fb1;border-left-color:#3c7fb1;background:#fff;padding:2px 5px;font-family:Tahoma,sans-serif;font-size:11px;height:21px;width:100%;outline:none;}
+.xp-in:focus{border-color:#316ac5;box-shadow:0 0 0 1px #316ac5 inset}
+
+/* ══ TABS ════════════════════════════════════════════════════════════════ */
+.xp-tabs{display:flex;align-items:flex-end;padding:0 8px;border-bottom:2px solid #316ac5;margin-top:8px}
+.xp-tab{padding:4px 16px;background:#d4d0c8;border:1px solid #808080;border-bottom:none;margin-right:2px;cursor:pointer;border-top-left-radius:3px;border-top-right-radius:3px;position:relative;bottom:-1px;font-size:11px;}
+.xp-tab:hover{background:#e8e6e0}
+.xp-tab.active{background:#ece9d8;border-color:#316ac5;font-weight:bold;z-index:1;padding-bottom:5px;}
+
+/* ══ SCROLLBAR ═══════════════════════════════════════════════════════════ */
+::-webkit-scrollbar{width:17px;height:17px}
+::-webkit-scrollbar-track{background:#f0ede4;border:1px solid #c0bdb5}
+::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#d4d0c8,#b8b4ac);border:1px solid #808080;}
+::-webkit-scrollbar-button{background:#d4d0c8;border:1px solid #808080;height:17px;width:17px}
+
+/* ══ TASKBAR ═════════════════════════════════════════════════════════════ */
+#taskbar{position:fixed;bottom:0;left:0;right:0;height:30px;background:linear-gradient(180deg,#1F5FAF 0%,#3A93E3 6%,#2A7BC5 50%,#1A5AAD 100%);border-top:1px solid #003899;display:flex;align-items:stretch;z-index:900;}
+#start-btn{height:100%;padding:0 14px 0 6px;background:linear-gradient(180deg,#57B050 0%,#26A020 35%,#158015 65%,#0A6010 100%);border-right:2px solid #006000;border-radius:0 14px 14px 0;color:#fff;font-size:13px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:3px;text-shadow:1px 1px 2px rgba(0,0,0,.6);min-width:90px;flex-shrink:0;}
+#tb-windows{flex:1;display:flex;align-items:center;padding:2px 4px;gap:3px;overflow:hidden}
+.tb-btn{height:22px;padding:0 8px;background:linear-gradient(180deg,#5878c0,#304888);border:1px solid #1a3878;color:#fff;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;border-radius:2px;display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.tb-btn.active{background:linear-gradient(180deg,#304888,#5878c0);box-shadow:inset 1px 1px 2px rgba(0,0,0,.4)}
+#systray{display:flex;align-items:center;padding:0 8px;gap:6px;background:linear-gradient(180deg,#1a5090,#2878c8);border-left:1px solid #0a3880;flex-shrink:0;}
+#clock{color:#fff;font-size:11px;cursor:default}
+
+/* ══ CHAT LAYOUT — DESKTOP ═══════════════════════════════════════════════ */
+.chat-body{display:flex;flex:1;overflow:hidden}
+.groups-pane{width:195px;min-width:195px;border-right:1px solid #aca899;background:#f5f4ef;display:flex;flex-direction:column;overflow:hidden;transition:transform .2s;}
+.pane-hdr{background:linear-gradient(180deg,#0058C6,#2B8DE4);color:#fff;padding:4px 8px;font-size:11px;font-weight:bold;flex-shrink:0;text-shadow:1px 1px 1px rgba(0,0,0,.4);}
+.pane-btns{padding:4px;display:flex;flex-direction:column;gap:3px;flex-shrink:0;border-top:1px solid #d0cfc8}
+#my-groups-list{flex:1;overflow-y:auto}
+.g-item{padding:5px 8px;cursor:pointer;border-bottom:1px solid #e0ddd8;display:flex;align-items:center;gap:5px;}
+.g-item:hover{background:#d8e8f8}
+.g-item.sel{background:#316ac5;color:#fff}
+.g-item .gi{font-size:14px;flex-shrink:0}
+.g-item .gn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{background:#cc0000;color:#fff;border-radius:8px;padding:0 4px;font-size:9px;min-width:15px;text-align:center;flex-shrink:0;}
+
+.chat-pane{display:flex;flex-direction:column;flex:1;overflow:hidden;background:#fff;position:relative;}
+.chat-hdr{background:linear-gradient(180deg,#0058C6,#2B8DE4);color:#fff;padding:4px 10px;font-size:11px;font-weight:bold;flex-shrink:0;text-shadow:1px 1px 1px rgba(0,0,0,.4);display:flex;align-items:center;gap:6px;}
+.chat-hdr-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#messages-box{flex:1;overflow-y:auto;padding:8px;background:#fff;position:relative;}
+
+/* ══ DRAG & DROP OVERLAY ═════════════════════════════════════════════════ */
+#drop-overlay{
+  position:absolute;inset:0;
+  background:rgba(49,106,197,.15);
+  border:3px dashed #316ac5;
+  display:none;
+  align-items:center;justify-content:center;
+  flex-direction:column;gap:8px;
+  z-index:50;
+  pointer-events:none;
+}
+#drop-overlay.active{display:flex}
+#drop-overlay .drop-icon{font-size:48px;}
+#drop-overlay .drop-text{font-size:14px;font-weight:bold;color:#316ac5;text-shadow:0 1px 2px rgba(255,255,255,.8);}
+
+/* ══ MESSAGES ════════════════════════════════════════════════════════════ */
+.msg{margin-bottom:6px;padding:4px 8px;border-left:3px solid #316ac5;background:#f8f7f5;border-radius:0 2px 2px 0;}
+.msg.own{border-left-color:#44aa44;background:#f0f9f0}
+.msg-hdr{display:flex;align-items:baseline;gap:6px}
+.msg-user{font-weight:bold;color:#316ac5;font-size:10px}
+.msg.own .msg-user{color:#44aa44}
+.msg-time{font-size:9px;color:#999}
+.msg-txt{font-size:11px;margin-top:2px;word-break:break-word;user-select:text;white-space:pre-wrap;}
+.msg-img{margin-top:5px;cursor:pointer;}
+.msg-img img{max-width:280px;max-height:220px;border:2px solid #b0b0b0;display:block;border-radius:2px;transition:border-color .15s;}
+.msg-img img:hover{border-color:#316ac5;}
+.msg-caption{font-size:10px;color:#666;margin-top:3px;font-style:italic}
+.sys-msg{text-align:center;color:#888;font-size:10px;padding:8px;font-style:italic;}
+
+/* ══ INPUT BAR ═══════════════════════════════════════════════════════════ */
+.input-bar{border-top:1px solid #aca899;padding:4px 6px;display:flex;gap:4px;background:#ece9d8;flex-shrink:0;align-items:center;position:relative;}
+.input-bar input{flex:1;min-width:0;}
+.photo-btn{width:26px;height:23px;min-width:0;padding:0;font-size:14px;cursor:pointer;background:linear-gradient(180deg,#fff,#ece9d9 40%,#dcdad0);border:1px solid #707070;border-top-color:#d8d8d0;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.photo-btn:hover{border-color:#316ac5;background:linear-gradient(180deg,#deeeff,#bcd8fc);}
+.photo-btn:disabled{opacity:.4;cursor:default}
+
+/* ══ BOT MESSAGES ═══════════════════════════════════════════════════════ */
+.msg.bot { border-left-color: #8040c0; background: #f5f0fc; }
+.msg.bot .msg-user { color: #8040c0; }
+.msg.bot .msg-user::before { content: '🪖 '; }
+.msg.bot .msg-txt { font-size: 11px; white-space: pre-wrap; }
+
+/* ══ REACTIONS & REPLIES ════════════════════════════════════════════════ */
+.msg { position: relative; }
+.msg-actions {
+  display: none;
+  position: absolute; right: 4px; top: 2px;
+  background: #ece9d8; border: 1px solid #a0a0a0;
+  border-radius: 3px; padding: 1px 2px;
+  gap: 1px; z-index: 5;
+}
+.msg:hover .msg-actions { display: flex; }
+.msg-action-btn {
+  background: none; border: none; cursor: pointer; padding: 1px 3px;
+  font-size: 12px; border-radius: 2px; line-height: 1.4;
+}
+.msg-action-btn:hover { background: #d0c8b8; }
+.reactions-bar {
+  display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px;
+}
+.reaction-chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: #e8eef8; border: 1px solid #b0c0e0;
+  border-radius: 10px; padding: 1px 6px; font-size: 12px;
+  cursor: pointer; transition: background .1s; user-select: none;
+}
+.reaction-chip:hover { background: #c8d8f8; }
+.reaction-chip.mine { background: #c0d4f8; border-color: #316ac5; }
+.reaction-chip .rc { font-size: 10px; color: #555; }
+.reply-quote {
+  background: #f0f4fc; border-left: 3px solid #316ac5;
+  padding: 2px 6px; margin-bottom: 4px; border-radius: 0 2px 2px 0;
+  font-size: 10px; color: #666; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.reply-quote strong { color: #316ac5; }
+.reply-quote:hover { background: #e4ecf9; }
+@keyframes msgFlash { 0%,100%{background:transparent} 25%{background:#fff59d} }
+.msg-highlight { animation: msgFlash 1.5s ease; }
+/* Emoji picker */
+.emoji-picker {
+  position: absolute; right: 0; top: 24px;
+  background: #ece9d8; border: 1px solid #a0a0a0;
+  border-radius: 4px; padding: 4px; z-index: 100;
+  display: grid; grid-template-columns: repeat(6,1fr); gap: 2px;
+  box-shadow: 2px 2px 8px rgba(0,0,0,.2);
+}
+.emoji-opt {
+  font-size: 16px; padding: 2px; cursor: pointer;
+  border-radius: 2px; text-align: center; line-height: 1.3;
+}
+.emoji-opt:hover { background: #c8c0b0; }
+/* Notif bar */
+#notif-bar { display: none; }
+#notif-bar.show { display: flex !important; }
+#reply-bar { display: none; }
+#reply-bar.show { display: flex; }
+
+/* ══ DESKTOP ICONS ══════════════════════════════════════════════════════ */
+#desktop {
+  position: fixed; inset: 0 0 30px 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.desk-icon {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 64px; cursor: pointer; padding: 4px;
+  border-radius: 4px; pointer-events: all;
+  font-size: 30px; text-align: center;
+  user-select: none;
+}
+.desk-icon span {
+  font-size: 10px; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,.8);
+  word-break: break-word; text-align: center; line-height: 1.2;
+}
+.desk-icon:hover { background: rgba(255,255,255,.2); }
+.desk-icon:nth-child(1) { top: 16px; left: 16px; }
+.desk-icon:nth-child(2) { top: 110px; left: 16px; }
+.desk-icon:nth-child(3) { top: 204px; left: 16px; }
+.desk-icon:nth-child(4) { top: 298px; left: 16px; }
+.desk-icon:nth-child(5) { top: 392px; left: 16px; }
+.desk-icon:nth-child(6) { top: 486px; left: 16px; }
+.desk-icon:nth-child(7) { top: 580px; left: 16px; }
+
+/* ══ AVATAR ══════════════════════════════════════════════════════════════ */
+.msg-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0;
+  border: 1px solid #d0cfc8;
+  background: #e0ddd8;
+}
+.msg-avatar-placeholder {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg,#0a246a,#316ac5);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0; color: #fff;
+}
+.msg { display: flex; gap: 8px; align-items: flex-start; }
+.msg-content { flex: 1; min-width: 0; }
+.msg.own { flex-direction: row-reverse; }
+.msg.own .msg-content { align-items: flex-end; display: flex; flex-direction: column; }
+/* Home screen */
+.home-stat-card {
+  background: #f5f4ef; border: 1px solid #d0cfc8; border-radius: 6px;
+  padding: 12px; text-align: center;
+}
+.hs-num { font-size: 26px; font-weight: bold; color: #0a246a; }
+.hs-label { font-size: 11px; color: #666; margin-top: 2px; }
+.top-user-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-bottom: 1px solid #ece9d8; font-size: 11px;
+}
+.top-user-row:last-child { border-bottom: none; }
+
+/* ══ PATCH NOTES ════════════════════════════════════════════════════════ */
+.pn-version { border-bottom: 1px solid #d0cfc8; }
+.pn-ver-hdr {
+  padding: 8px 14px; font-weight: bold; font-size: 12px;
+  background: #d4d0c8; color: #0a246a; display: flex; align-items: center; gap: 8px;
+}
+.pn-badge { font-size: 9px; padding: 1px 6px; border-radius: 8px; font-weight: bold; }
+.pn-badge.new { background: #316ac5; color: #fff; }
+.pn-list { margin: 0; padding: 8px 14px 8px 28px; line-height: 1.8; font-size: 11px; }
+.pn-list li { color: #333; }
+
+/* ══ BATTLESHIP ════════════════════════════════════════════════════════ */
+.sc { width:28px;height:28px;border:1px solid rgba(255,255,255,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;border-radius:2px; }
+.sc.water { background:rgba(0,80,160,.4); }
+.sc.ship  { background:rgba(100,150,100,.6); }
+.sc.hit   { background:rgba(200,50,50,.8); cursor:default; }
+.sc.miss  { background:rgba(100,150,200,.4); cursor:default; }
+.sc.sunk  { background:rgba(80,0,0,.9); cursor:default; }
+.sc.hover { background:rgba(100,200,100,.4); }
+
+/* ══ 2048 ════════════════════════════════════════════════════════════════ */
+.g2048-cell {
+  width: 64px; height: 64px; border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 18px; transition: all .1s;
+  background: #cdc1b4; color: #776e65;
+}
+.g2048-cell.t2    { background:#eee4da; }
+.g2048-cell.t4    { background:#ede0c8; }
+.g2048-cell.t8    { background:#f2b179; color:#fff; }
+.g2048-cell.t16   { background:#f59563; color:#fff; font-size:16px; }
+.g2048-cell.t32   { background:#f67c5f; color:#fff; font-size:16px; }
+.g2048-cell.t64   { background:#f65e3b; color:#fff; font-size:16px; }
+.g2048-cell.t128  { background:#edcf72; color:#fff; font-size:14px; }
+.g2048-cell.t256  { background:#edcc61; color:#fff; font-size:14px; }
+.g2048-cell.t512  { background:#edc850; color:#fff; font-size:14px; }
+.g2048-cell.t1024 { background:#edc53f; color:#fff; font-size:12px; }
+.g2048-cell.t2048 { background:#edc22e; color:#fff; font-size:12px; }
+.g2048-cell.tbig  { background:#3c3a32; color:#fff; font-size:11px; }
+@media (max-width: 640px) {
+  .g2048-cell { width: 72px; height: 72px; font-size: 20px; }
+}
+
+/* ══ GAMES ═══════════════════════════════════════════════════════════════ */
+.ttt-cell {
+  width: 66px; height: 66px; font-size: 28px; font-weight: bold;
+  border: 2px solid #a0a0a0; background: #f5f4ef; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .1s;
+}
+.ttt-cell:hover:not(.taken) { background: #dde8f8; }
+.ttt-cell.taken { cursor: default; }
+.ttt-cell.win { background: #d0f8d0 !important; }
+.hm-key {
+  width: 26px; height: 26px; font-size: 11px; font-weight: bold;
+  border: 1px solid #a0a0a0; background: #f5f4ef; cursor: pointer;
+  border-radius: 2px; display: flex; align-items: center; justify-content: center;
+}
+.hm-key:hover:not(.used) { background: #dde8f8; }
+.hm-key.used { background: #e0e0e0; color: #aaa; cursor: default; }
+.hm-key.hit { background: #d0f8d0; color: #007700; }
+.hm-key.miss { background: #f8d0d0; color: #cc0000; }
+/* Minesweeper */
+.ms-cell {
+  width: 22px; height: 22px; font-size: 12px; border: 2px outset #808080;
+  background: #c0c0c0; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; font-weight: bold; user-select: none;
+}
+.ms-cell.open { border: 1px solid #808080; background: #c0c0c0; cursor: default; }
+.ms-cell.flag { background: #c0c0c0; }
+.ms-cell.mine { background: #ff0000; }
+.ms-1{color:#0000ff}.ms-2{color:#007700}.ms-3{color:#ff0000}
+.ms-4{color:#000080}.ms-5{color:#800000}.ms-6{color:#008080}
+.ms-7{color:#000000}.ms-8{color:#808080}
+
+/* ══ FLOATING WINDOWS → BOTTOM SHEETS ON MOBILE ════════════════════════ */
+@media (max-width: 640px) {
+  /* Scoreboards float above everything on mobile */
+  #ms-scores-window, #g2048-scores-window {
+    z-index: 700 !important;
+    bottom: 0 !important;
+    top: auto !important;
+  }
+  /* All popup xw windows attach as bottom sheets */
+  .xw:not(#main-window):not(#members-window) {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 80vh !important;
+    height: auto !important;
+    border-radius: 12px 12px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    transform: none !important;
+    z-index: 500 !important;
+    overflow: hidden;
+  }
+  /* Scrollable content inside */
+  .xw:not(#main-window):not(#members-window) > div:not(.xw-tb):not(.xw-sb) {
+    overflow-y: auto;
+    max-height: calc(80vh - 36px);
+  }
+  /* Game windows smaller */
+  #ttt-window, #hangman-window, #mines-window, #ms-scores-window {
+    max-height: 90vh !important;
+  }
+}
+
+/* ══ MEMBERS WINDOW MOBILE ══════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  #members-window {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 90vw !important;
+    max-height: 70vh !important;
+    height: auto !important;
+    border-radius: 8px !important;
+    z-index: 500 !important;
+    display: flex;
+    flex-direction: column;
+  }
+  #members-window .xp-lv {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+}
+
+/* ══ SIDEBAR TABS ═══════════════════════════════════════════════════════ */
+#sidebar-tab-groups, #sidebar-tab-dms {
+  transition: background .1s;
+}
+#sidebar-tab-groups:hover, #sidebar-tab-dms:hover { background: #e8e0d0; }
+#sidebar-tab-dms.active {
+  background: #f5f4ef;
+  border-bottom: 2px solid #316ac5;
+  margin-bottom: -2px;
+}
+#sidebar-tab-groups.active {
+  background: #f5f4ef;
+  border-bottom: 2px solid #316ac5;
+}
+
+/* ══ DM & MEMBERS ═══════════════════════════════════════════════════════ */
+.dm-row{padding:7px 8px;cursor:pointer;border-bottom:1px solid #e0ddd8;display:flex;align-items:center;gap:8px;}
+.dm-row:hover{background:#d8e8f8}
+.dm-row.active{background:#316ac5;color:#fff}
+.dm-row .dm-name{flex:1;font-weight:bold;font-size:11px}
+.dm-row .dm-preview{font-size:10px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:2}
+.dm-row.active .dm-preview{color:#cce}
+.dm-unread-badge{background:#cc0000;color:#fff;border-radius:8px;padding:0 5px;font-size:9px;min-width:16px;text-align:center;flex-shrink:0}
+.member-row{padding:6px 10px;border-bottom:1px solid #e0ddd8;display:flex;align-items:center;gap:8px;}
+.member-row:hover{background:#f0f4ff}
+
+/* ══ FEATURE REQUESTS ═══════════════════════════════════════════════════ */
+.fr-row{padding:7px 8px;border-bottom:1px solid #eeedea;display:flex;align-items:center;gap:6px;cursor:pointer;}
+.fr-row:hover{background:#e8f0fc}
+.fr-row:nth-child(even){background:#f5f8fd}
+.fr-row:nth-child(even):hover{background:#e8f0fc}
+.fr-title{flex:1;font-size:11px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fr-desc{font-size:10px;color:#666;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fr-author{width:80px;text-align:center;font-size:10px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fr-status{width:70px;text-align:center;font-size:9px;padding:1px 4px;border-radius:2px;font-weight:bold;}
+.fr-s-open    {background:#e0f0ff;color:#0060c0;border:1px solid #90c8ff}
+.fr-s-planned {background:#fff8d0;color:#806000;border:1px solid #e8d040}
+.fr-s-done    {background:#d8f8d0;color:#006020;border:1px solid #80d880}
+.fr-s-rejected{background:#f8e0e0;color:#800020;border:1px solid #e08080}
+.vote-btn{width:46px;height:22px;min-width:0;padding:0;font-size:10px;cursor:pointer;
+  background:linear-gradient(180deg,#fff,#e0e8f8);border:1px solid #9090c0;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;gap:2px;flex-shrink:0;}
+.vote-btn:hover{background:linear-gradient(180deg,#deeeff,#b0c8f0);border-color:#316ac5;}
+.vote-btn.voted{background:linear-gradient(180deg,#b0d8ff,#6090e0);color:#fff;border-color:#2060c0;font-weight:bold;}
+
+/* ══ GIF PICKER ═════════════════════════════════════════════════════════ */
+#gif-picker {
+  display: none;
+  flex-direction: column;
+  height: 300px;
+  border-top: 2px solid #0a246a;
+  background: #ece9d8;
+  flex-shrink: 0;
+}
+#gif-picker.open { display: flex; }
+#gif-grid {
+  flex: 1; overflow-y: auto; padding: 5px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 4px;
+  background: #fff;
+}
+#gif-status {
+  padding: 3px 8px; font-size: 10px; color: #888;
+  flex-shrink: 0; border-top: 1px solid #d0cfc8; background: #ece9d8;
+}
+.gif-thumb {
+  cursor: pointer; border: 2px solid transparent; border-radius: 2px;
+  overflow: hidden; aspect-ratio: 1; background: #e0ddd8;
+  transition: border-color .1s;
+}
+.gif-thumb:hover { border-color: #316ac5; }
+.gif-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.msg-gif { margin-top: 5px; }
+.msg-gif img { max-width: 280px; border: 2px solid #b0b0b0; border-radius: 2px; display: block; cursor: pointer; }
+.msg-gif img:hover { border-color: #316ac5; }
+
+/* ══ UPLOAD PREVIEW ══════════════════════════════════════════════════════ */
+#upload-preview{background:#ece9d8;border-top:1px solid #aca899;padding:5px 8px;display:none;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;}
+#preview-thumb{height:48px;border:1px solid #a0a0a0;display:block;cursor:pointer;flex-shrink:0;}
+#preview-filename{flex:1;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:60px;}
+#preview-caption{flex:2;min-width:100px;height:21px;}
+.cancel-preview{background:none;border:none;cursor:pointer;font-size:16px;padding:0 2px;color:#cc0000;flex-shrink:0;}
+.send-preview{min-width:0;padding:2px 8px;height:21px;font-size:10px;flex-shrink:0;}
+.upload-prog{height:3px;background:#316ac5;width:0;transition:width .3s;position:absolute;bottom:0;left:0;right:0;}
+
+/* ══ LISTVIEW ════════════════════════════════════════════════════════════ */
+.xp-lv{border:1px solid #7f9db9;border-top-color:#3c7fb1;border-left-color:#3c7fb1;background:#fff;overflow-y:auto;}
+.xp-lv-row{padding:5px 8px;border-bottom:1px solid #eeedea;display:flex;align-items:center;gap:8px;}
+.xp-lv-row:hover{background:#e8f0fc}
+.xp-lv-row:nth-child(even){background:#f5f8fd}
+.xp-lv-row:nth-child(even):hover{background:#e8f0fc}
+
+/* ══ DIALOGS ════════════════════════════════════════════════════════════ */
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:800;background:rgba(0,0,0,.15);}
+.dlg{background:#ece9d8;border:3px solid #0a246a;border-top-left-radius:6px;border-top-right-radius:6px;box-shadow:1px 1px 0 #7a96df inset,4px 4px 12px rgba(0,0,0,.5);width:min(360px,94vw);}
+.dlg-banner{background:linear-gradient(135deg,#0058C6 0%,#2b8de4 40%,#0a3080 100%);padding:12px 16px;color:#fff;border-bottom:2px solid #003090;display:flex;align-items:center;gap:10px;}
+.dlg-banner-icon{font-size:28px;flex-shrink:0}
+.dlg-banner-text h2{font-size:14px;margin:0 0 2px}
+.dlg-banner-text p{font-size:10px;opacity:.85;margin:0}
+.dlg-body{padding:10px 14px}
+.dlg-footer{padding:8px 14px;border-top:1px solid #c0bdb5;display:flex;justify-content:flex-end;gap:6px;}
+.err{color:#cc0000;font-size:10px;margin-top:3px;display:none}
+.xp-field{margin-bottom:10px}
+.xp-field label{display:block;margin-bottom:3px}
+
+/* ══ LIGHTBOX ════════════════════════════════════════════════════════════ */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;display:none;align-items:center;justify-content:center;cursor:zoom-out;}
+#lightbox img{max-width:92vw;max-height:88vh;border:3px solid #fff;box-shadow:0 0 30px rgba(0,0,0,.8);}
+#lightbox-close{position:absolute;top:12px;right:18px;color:#fff;font-size:22px;cursor:pointer;background:rgba(0,0,0,.5);border:1px solid #888;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:3px;}
+
+/* ══ ONLINE DOT ══════════════════════════════════════════════════════════ */
+.online-dot{width:7px;height:7px;border-radius:50%;background:#44cc44;display:inline-block;flex-shrink:0;box-shadow:0 0 4px #44cc44;}
+.offline-dot{width:7px;height:7px;border-radius:50%;background:#aaa;display:inline-block;flex-shrink:0;}
+#online-count{font-size:10px;color:#cce8ff;padding:0 6px;cursor:default;}
+
+/* ══ BALLOON ═════════════════════════════════════════════════════════════ */
+#balloon{position:fixed;bottom:36px;right:8px;background:#ffffd0;border:1px solid #c0b000;padding:8px 10px;box-shadow:2px 2px 6px rgba(0,0,0,.3);z-index:950;width:min(240px,90vw);border-radius:3px;display:flex;align-items:flex-start;gap:8px;}
+#balloon .b-icon{font-size:18px;flex-shrink:0}
+#balloon .b-title{font-weight:bold;font-size:11px;color:#333}
+#balloon .b-text{font-size:10px;color:#555;margin-top:2px;white-space:pre-wrap;}
+#balloon .b-x{margin-left:auto;cursor:pointer;color:#888;font-size:12px;flex-shrink:0}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOBILE STYLES  (≤ 640px)
+   On mobile: no XP window chrome, no taskbar, native-app feel
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+
+  body { overflow: auto; background: #ece9d8; }
+  #desktop { display: none; }
+  #taskbar  { display: none; }
+
+  /* Stretch main window to fill screen */
+  #main-window {
+    position: fixed !important;
+    inset: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    z-index: 10 !important;
+  }
+
+  /* Slimmer titlebar on mobile */
+  .xw-tb { padding: 6px 8px; }
+  .xw-title { font-size: 13px; }
+  .xw-btn { width: 26px; height: 24px; font-size: 11px; }
+
+  /* Mobile top bar instead of menu */
+  .xw-menu { padding: 3px 4px; gap: 2px; }
+  .xw-mi   { padding: 4px 8px; font-size: 11px; }
+
+  /* Chat body: sidebar hidden by default, toggled */
+  .chat-body { position: relative; }
+  .groups-pane {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 220px;
+    z-index: 20;
+    transform: translateX(-100%);
+    box-shadow: 4px 0 12px rgba(0,0,0,.25);
+  }
+  .groups-pane.open { transform: translateX(0); }
+
+  /* Sidebar backdrop */
+  #sidebar-backdrop {
+    display: none;
+    position: absolute; inset: 0; z-index: 19;
+    background: rgba(0,0,0,.35);
+  }
+  #sidebar-backdrop.open { display: block; }
+
+  /* Full-width chat pane */
+  .chat-pane { width: 100%; }
+
+  /* Back/menu button in chat header */
+  .mobile-menu-btn {
+    display: flex !important;
+    background: rgba(255,255,255,.2);
+    border: 1px solid rgba(255,255,255,.4);
+    color: #fff;
+    padding: 2px 6px;
+    cursor: pointer;
+    border-radius: 3px;
+    font-size: 13px;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  /* Bigger tap targets */
+  .g-item { padding: 10px 10px; }
+  .g-item .gi { font-size: 18px; }
+  .g-item .gn { font-size: 12px; }
+  .pane-btns .xp-btn { height: 32px; font-size: 12px; }
+
+  /* Input bar */
+  .input-bar { padding: 6px; gap: 5px; }
+  .input-bar .xp-in { height: 32px; font-size: 16px; }
+  .xp-in { font-size: 16px; }
+  .input-bar .xp-btn { height: 32px; font-size: 12px; min-width: 0; padding: 0 10px; }
+  .photo-btn { width: 32px; height: 32px; font-size: 18px; }
+
+  /* Messages */
+  .msg { padding: 6px 10px; margin-bottom: 8px; }
+  .msg-user { font-size: 11px; }
+  .msg-txt  { font-size: 13px; }
+  .msg-img img { max-width: 240px; max-height: 200px; }
+
+  /* Status bar — hide on mobile, too cramped */
+  .xw-sb { display: none; }
+
+  /* Upload preview */
+  #upload-preview { flex-wrap: wrap; padding: 6px 8px; gap: 6px; }
+  #preview-caption { min-width: 120px; height: 28px; font-size: 12px; }
+  .send-preview { height: 28px; font-size: 11px; }
+
+  /* Balloon lower position */
+  #balloon { bottom: 10px; right: 6px; }
+
+  /* Dialogs full-width on small screens */
+  .dlg { width: 95vw; }
+
+  /* Other windows: convert to bottom sheets on mobile */
+  #all-groups-window,
+  #requests-window,
+  #features-window {
+    position: fixed !important;
+    left: 0 !important; right: 0 !important;
+    bottom: 0 !important; top: auto !important;
+    width: 100% !important;
+    height: 80vh !important;
+    border-radius: 12px 12px 0 0 !important;
+    border: none !important;
+    border-top: 3px solid #0a246a !important;
+    z-index: 500 !important;
+    box-shadow: 0 -4px 24px rgba(0,0,0,.4) !important;
+  }
+
+  /* Scrollbar thin on mobile */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #b0b0b0; border-radius: 2px; border: none; }
+  ::-webkit-scrollbar-button { display: none; }
+}
+
+/* ── Hide mobile-only elements on desktop ─────────────────────────────── */
+.mobile-menu-btn { display: none; }
+#sidebar-backdrop { display: none; }
+</style>
+</head>
+<body>
+
+<div id="desktop">
+  <div class="desk-icon" ondblclick="open2048()">🔢<span>2048</span></div>
+  <div class="desk-icon" ondblclick="openMines()">💣<span>Minesweeper</span></div>
+  <div class="desk-icon" ondblclick="startSoloTTT()">⭕<span>Tic Tac Toe</span></div>
+  <div class="desk-icon" ondblclick="startSoloHangman()">🪢<span>Hangman</span></div>
+  <div class="desk-icon" ondblclick="openShipsSolo()">🚢<span>Schiffe</span></div>
+  <div class="desk-icon" ondblclick="showEl('main-window');bringToFront('main-window')">💬<span>NEF-Chat</span></div>
+</div>
+
+<!-- ══ MOBILE SHEET BACKDROP ════════════════════════════════════════════ -->
+<div id="sheet-backdrop" onclick="closeAllSheets()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:499"></div>
+
+<!-- ══ LIGHTBOX ══════════════════════════════════════════════════════════ -->
+<div id="lightbox" onclick="closeLightbox()">
+  <div id="lightbox-close">✕</div>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- ══ LOGIN ══════════════════════════════════════════════════════════════ -->
+<div class="overlay" id="login-overlay">
+  <div class="dlg">
+    <div class="xw-tb">
+      <span class="xw-icon">💬</span>
+      <span class="xw-title">NEF-Chat — Anmeldung</span>
+    </div>
+    <div class="dlg-banner">
+      <div class="dlg-banner-icon">🎖️</div>
+      <div class="dlg-banner-text">
+        <h2>NEF-Chat</h2>
+        <p>Neuer Extra Funktioneller Chat &nbsp;·&nbsp; <em>nef = nicht erfüllt 🤫</em></p>
+      </div>
+    </div>
+    <div class="xp-tabs">
+      <div class="xp-tab active" id="tab-login" onclick="switchTab('login')">Anmelden</div>
+      <div class="xp-tab" id="tab-register" onclick="switchTab('register')">Registrieren</div>
+    </div>
+    <div id="panel-login" class="dlg-body">
+      <div class="xp-field"><label>👤 Benutzername:</label><input class="xp-in" id="login-user" type="text" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()"></div>
+      <div class="xp-field"><label>🔒 Kennwort:</label><input class="xp-in" id="login-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="err" id="login-error"></div>
+      <div class="dlg-footer"><button class="xp-btn def" onclick="doLogin()">Anmelden</button></div>
+    </div>
+    <div id="panel-register" class="dlg-body" style="display:none">
+      <div class="xp-field"><label>👤 Benutzername (min. 3):</label><input class="xp-in" id="reg-user" type="text" autocomplete="username"></div>
+      <div class="xp-field"><label>🔒 Kennwort (min. 6):</label><input class="xp-in" id="reg-pass" type="password" autocomplete="new-password"></div>
+      <div class="xp-field"><label>🔒 Kennwort bestätigen:</label><input class="xp-in" id="reg-confirm" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()"></div>
+      <div class="err" id="reg-error"></div>
+      <div class="dlg-footer"><button class="xp-btn def" onclick="doRegister()">Registrieren</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CREATE GROUP ════════════════════════════════════════════════════════ -->
+<div class="overlay" id="create-group-overlay" style="display:none">
+  <div class="dlg" style="width:min(340px,94vw)">
+    <div class="xw-tb">
+      <span class="xw-icon">➕</span>
+      <span class="xw-title">Neue Gruppe erstellen</span>
+      <div class="xw-btns"><div class="xw-btn cls" onclick="hideEl('create-group-overlay')">✕</div></div>
+    </div>
+    <div class="dlg-body" style="padding:14px">
+      <div class="xp-field"><label>Gruppenname:</label><input class="xp-in" id="new-group-name" type="text" maxlength="50" placeholder="z.B. Kameraden, Gymi, Gaming…"></div>
+      <div class="xp-field"><label>Beschreibung (optional):</label><input class="xp-in" id="new-group-desc" type="text" maxlength="200" placeholder="Worum geht es?" onkeydown="if(event.key==='Enter')doCreateGroup()"></div>
+      <div class="err" id="create-group-error"></div>
+    </div>
+    <div class="dlg-footer">
+      <button class="xp-btn def" onclick="doCreateGroup()">Erstellen</button>
+      <button class="xp-btn" onclick="hideEl('create-group-overlay')">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN WINDOW ════════════════════════════════════════════════════════ -->
+<div class="xw" id="main-window" style="top:18px;left:18px;right:18px;bottom:38px;z-index:100">
+  <div class="xw-tb">
+    <span class="xw-icon">💬</span>
+    <span class="xw-title">NEF-Chat</span>
+    <div class="xw-btns">
+      <div class="xw-btn min" onclick="minimizeMain()" title="Minimieren">_</div>
+      <div class="xw-btn min" onclick="showAbout()" title="Info">?</div>
+    </div>
+  </div>
+  <div class="xw-menu">
+    <div class="xw-mi" onclick="showAllGroupsWindow()">🌐 Gruppen</div>
+    <div class="xw-mi" onclick="showCreateGroupDialog()">➕ Neu</div>
+    <div class="xw-mi" id="mi-requests" onclick="showRequestsWindow()" style="display:none">📬 Anfragen</div>
+    <div class="xw-mi" onclick="doLogout()">🚪 Abmelden</div>
+    <div class="xw-mi" onclick="showPatchNotes()">📋 Patch Notes</div>
+    <div class="xw-mi" onclick="showProfileWindow()">👤 Profil</div>
+    <div class="xw-mi" onclick="showFeaturesWindow()">💡 Features</div>
+    <div class="xw-mi" id="push-btn" onclick="togglePush()" title="Push-Benachrichtigungen" style="margin-left:auto">🔔 Push</div>
+  </div>
+
+  <div class="chat-body" style="flex:1;overflow:hidden;position:relative;">
+    <!-- Sidebar backdrop (mobile) -->
+    <div id="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+    <!-- Groups/DM sidebar -->
+    <div class="groups-pane" id="groups-pane">
+      <!-- Tab switcher -->
+      <div style="display:flex;border-bottom:2px solid #316ac5;background:#d4d0c8;flex-shrink:0">
+        <div id="sidebar-tab-groups" onclick="sidebarTab('groups')"
+          style="flex:1;padding:5px 4px;text-align:center;cursor:pointer;font-size:10px;font-weight:bold;border-bottom:2px solid #316ac5;margin-bottom:-2px;background:#f5f4ef">
+          💬 Gruppen
+        </div>
+        <div id="sidebar-tab-dms" onclick="sidebarTab('dms')"
+          style="flex:1;padding:5px 4px;text-align:center;cursor:pointer;font-size:10px;font-weight:bold;margin-bottom:-2px;">
+          ✉️ DMs
+        </div>
+      </div>
+
+      <!-- Groups panel -->
+      <div id="sidebar-groups-panel" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+        <div id="my-groups-list" style="flex:1;overflow-y:auto"><div class="sys-msg" style="padding:12px">Lade…</div></div>
+        <div class="pane-btns">
+          <button class="xp-btn" onclick="showAllGroupsWindow();closeSidebar()" style="text-align:left;padding-left:6px">🌐 Alle Gruppen</button>
+          <button class="xp-btn" onclick="showCreateGroupDialog()" style="text-align:left;padding-left:6px">➕ Neue Gruppe</button>
+        </div>
+      </div>
+
+      <!-- DMs panel -->
+      <div id="sidebar-dms-panel" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+        <div style="padding:5px;flex-shrink:0">
+          <input class="xp-in" id="dm-search" type="text" placeholder="🔍 Nutzer suchen…" oninput="filterDmUsers()" style="height:21px">
+        </div>
+        <div id="dm-user-list" style="flex:1;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <!-- Chat pane -->
+    <div class="chat-pane">
+      <div class="chat-hdr" id="chat-hdr">
+        <!-- Mobile hamburger -->
+        <button class="mobile-menu-btn" onclick="toggleStartMenu()" style="font-size:16px" title="Spiele">🎮</button>
+        <button class="mobile-menu-btn" onclick="openSidebar()" title="Gruppen">☰</button>
+        <span class="chat-hdr-title" onclick="toggleHomeScreen()" style="cursor:pointer" title="Home">💬 NEF-Chat</span>
+        <button id="dm-game-btn" onclick="inviteDmUserToGame()" style="display:none;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;padding:2px 7px;cursor:pointer;border-radius:3px;font-size:10px;flex-shrink:0" title="Spiel einladen">🎮</button>
+        <button id="members-btn" onclick="showMembersWindow()" style="display:none;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;padding:2px 7px;cursor:pointer;border-radius:3px;font-size:10px;flex-shrink:0">👥 Mitglieder</button>
+      </div>
+
+      <!-- DM conversation header (shown when DM active) -->
+
+      <!-- Notification bar -->
+      <div id="notif-bar" style="display:none;background:#1a6090;color:#fff;padding:4px 10px;font-size:11px;flex-shrink:0;display:none;align-items:center;gap:8px;cursor:pointer" onclick="notifBarClick()">
+        <span id="notif-bar-icon">✉️</span>
+        <span id="notif-bar-text" style="flex:1"></span>
+        <span onclick="event.stopPropagation();hideNotifBar()" style="opacity:.7;font-size:13px;padding:0 4px">✕</span>
+      </div>
+
+      <!-- Reply preview bar -->
+      <div id="reply-bar" style="display:none;background:#e8f0fc;border-top:2px solid #316ac5;padding:4px 10px;font-size:10px;flex-shrink:0;align-items:center;gap:6px">
+        <span style="color:#316ac5;font-weight:bold">↩️ Antwort auf:</span>
+        <span id="reply-preview-text" style="flex:1;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+        <span onclick="cancelReply()" style="cursor:pointer;color:#888;font-size:13px">✕</span>
+      </div>
+
+      <div id="messages-box">
+        <!-- Drop overlay -->
+        <div id="drop-overlay">
+          <div class="drop-icon">📷</div>
+          <div class="drop-text">Bild hier ablegen</div>
+        </div>
+        <div class="sys-msg" style="padding:30px 20px">
+          ☝️ Wähle eine Gruppe aus der linken Leiste<br>
+          oder erstelle eine neue.<br><br>
+          <span style="font-size:10px;color:#aaa">NEF = Nicht Erfüllt 🎖️</span>
+        </div>
+      </div>
+
+      <!-- GIF Picker — inside chat-pane -->
+      <div id="gif-picker">
+        <div style="padding:5px 6px;background:#d4d0c8;border-bottom:1px solid #aca899;display:flex;gap:5px;align-items:center;flex-shrink:0">
+          <span style="font-size:11px;font-weight:bold">🎭 GIF</span>
+          <input class="xp-in" id="gif-search" type="text" placeholder="GIF suchen… (lol, yes, nef…)" style="flex:1;height:21px" onkeydown="if(event.key==='Enter')searchGifs()">
+          <button class="xp-btn" onclick="searchGifs()" style="min-width:0;padding:2px 8px;height:21px;font-size:10px">🔍</button>
+          <button class="xp-btn" onclick="loadTrending()" style="min-width:0;padding:2px 8px;height:21px;font-size:10px">🔥</button>
+          <button class="xp-btn" onclick="closeGifPicker()" style="min-width:0;padding:2px 6px;height:21px;font-size:10px">✕</button>
+        </div>
+        <div id="gif-grid"></div>
+        <div id="gif-status">Trending GIFs werden geladen…</div>
+      </div>
+
+      <!-- Upload preview -->
+      <div id="upload-preview">
+        <img id="preview-thumb" src="" alt="" onclick="openLightbox(this.src)">
+        <span id="preview-filename">—</span>
+        <input class="xp-in" id="preview-caption" type="text" placeholder="Bildunterschrift…" maxlength="200" onkeydown="if(event.key==='Enter')sendPhoto()">
+        <button class="cancel-preview" onclick="cancelPreview()" title="Abbrechen">✕</button>
+        <button class="xp-btn def send-preview" onclick="sendPhoto()">📤 Senden</button>
+      </div>
+
+      <!-- Text input bar -->
+      <div class="input-bar" id="input-bar" style="display:none">
+        <button class="photo-btn" id="photo-btn" onclick="triggerPhotoInput()" title="Foto senden 📷" disabled>📷</button>
+        <button class="photo-btn" id="gif-btn" onclick="toggleGifPicker()" title="GIF senden" disabled style="font-size:11px;font-weight:bold;width:30px">GIF</button>
+        <input class="xp-in" id="msg-input" type="text" placeholder="Nachricht…" maxlength="2000" onkeydown="if(event.key==='Enter')sendMessage()">
+        <button class="xp-btn def" onclick="sendMessage()" style="min-width:0;padding:0 10px">▶</button>
+        <div class="upload-prog" id="upload-prog"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="xw-sb">
+    <div class="xw-sbp" id="sb-user" style="min-width:130px">🎖️ NEF-Chat</div>
+    <div class="xw-sbp" id="sb-group" style="flex:1">Keine Gruppe gewählt</div>
+    <div class="xw-sbp" id="sb-members">—</div>
+    <div class="xw-sbp" id="sb-ws" style="min-width:90px">⚪ Verbinde…</div>
+  </div>
+</div>
+
+<!-- hidden file input -->
+<input type="file" id="file-input" accept="image/*" style="display:none" onchange="onFileSelected(event)">
+
+<!-- ══ ALL GROUPS WINDOW ══════════════════════════════════════════════════ -->
+<div class="xw" id="all-groups-window" style="display:none;top:60px;left:80px;width:min(560px,94vw);height:420px;z-index:200">
+  <div class="xw-tb" onclick="bringToFront('all-groups-window')">
+    <span class="xw-icon">🌐</span>
+    <span class="xw-title">NEF-Chat — Alle Gruppen</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('all-groups-window')">✕</div></div>
+  </div>
+  <div style="padding:6px;background:#ece9d8;border-bottom:1px solid #aca899;display:flex;gap:6px;align-items:center;flex-shrink:0">
+    <input class="xp-in" id="groups-search" type="text" placeholder="🔍 Gruppe suchen…" style="flex:1" oninput="filterGroups()">
+    <button class="xp-btn" onclick="loadAndRenderAll()">🔄</button>
+    <button class="xp-btn def" onclick="showCreateGroupDialog()">➕</button>
+  </div>
+  <div style="display:flex;padding:3px 8px;background:#d4d0c8;border-bottom:1px solid #aca899;font-size:10px;font-weight:bold;flex-shrink:0">
+    <div style="flex:2">Gruppe</div><div style="flex:1">Beschreibung</div>
+    <div style="width:65px;text-align:center">Mitglieder</div>
+    <div style="width:95px;text-align:center">Aktion</div>
+  </div>
+  <div class="xp-lv" id="all-groups-list" style="flex:1;overflow-y:auto"></div>
+</div>
+
+<!-- ══ REQUESTS WINDOW ════════════════════════════════════════════════════ -->
+<div class="xw" id="requests-window" style="display:none;top:80px;left:130px;width:min(480px,94vw);height:380px;z-index:200">
+  <div class="xw-tb" onclick="bringToFront('requests-window')">
+    <span class="xw-icon">📬</span>
+    <span class="xw-title">NEF-Chat — Beitrittsanfragen</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('requests-window')">✕</div></div>
+  </div>
+  <div style="padding:6px;background:#ece9d8;border-bottom:1px solid #aca899;display:flex;align-items:center;gap:6px;flex-shrink:0">
+    <span>Ausstehende Anfragen:</span>
+    <button class="xp-btn" onclick="showRequestsWindow()" style="margin-left:auto">🔄</button>
+  </div>
+  <div id="requests-list" style="flex:1;overflow-y:auto;background:#fff"></div>
+</div>
+
+<!-- ══ MEMBERS WINDOW ════════════════════════════════════════════════════════ -->
+<div class="xw" id="members-window" style="display:none;top:70px;left:90px;width:min(380px,96vw);height:420px;z-index:210">
+  <div class="xw-tb" onclick="bringToFront('members-window')">
+    <span class="xw-icon">👥</span>
+    <span class="xw-title" id="members-win-title">Mitglieder</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('members-window')">✕</div></div>
+  </div>
+  <div style="padding:5px 8px;background:#ece9d8;border-bottom:1px solid #aca899;font-size:10px;color:#666;flex-shrink:0">
+    👑 = Gruppenbesitzer &nbsp;·&nbsp; 🟢 = Online &nbsp;·&nbsp; Klick auf ✉️ für DM
+  </div>
+  <div id="members-list" class="xp-lv" style="flex:1;overflow-y:auto"></div>
+</div>
+
+<!-- ══ HOME SCREEN ══════════════════════════════════════════════════════════ -->
+<div id="home-screen" style="display:none;position:absolute;inset:0;background:#fff;z-index:5;flex-direction:column;overflow-y:auto">
+  <div style="background:linear-gradient(135deg,#0a246a,#316ac5);color:#fff;padding:20px 24px">
+    <div style="font-size:22px;font-weight:bold">💬 NEF-Chat</div>
+    <div style="font-size:11px;opacity:.8;margin-top:2px">Neuer Extra Funktioneller Chat 🎖️</div>
+  </div>
+  <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px" id="home-stats-grid">
+    <div class="home-stat-card"><div class="hs-num" id="hs-users">–</div><div class="hs-label">👤 Nutzer</div></div>
+    <div class="home-stat-card"><div class="hs-num" id="hs-groups">–</div><div class="hs-label">💬 Gruppen</div></div>
+    <div class="home-stat-card" style="grid-column:1/-1"><div class="hs-num" id="hs-msgs">–</div><div class="hs-label">📨 Nachrichten total</div></div>
+  </div>
+  <div style="padding:0 16px 16px">
+    <div style="font-weight:bold;font-size:11px;color:#666;margin-bottom:8px">🏆 Top Aktiv (7 Tage)</div>
+    <div id="home-top-users"></div>
+  </div>
+  <div style="padding:0 16px 16px">
+    <div style="font-weight:bold;font-size:11px;color:#666;margin-bottom:8px">🎮 Mini Games</div>
+    <div style="font-size:11px;color:#555;background:#f5f4ef;border:1px solid #d0cfc8;padding:10px;border-radius:4px;line-height:1.8">
+      In einer Gruppe tippen:<br>
+      <code>/würfeln</code> — Würfel W6 🎲<br>
+      <code>/würfeln 20</code> — Würfel W20<br>
+      <code>/münze</code> — Münzwurf 🪙<br>
+      <code>/8ball [Frage]</code> — Magische Antwort 🎱<br>
+      <code>/ssp [stein|papier|schere]</code> — vs. Bot ✂️
+    </div>
+  </div>
+</div>
+
+<!-- ══ PROFILE WINDOW ════════════════════════════════════════════════════════ -->
+<div class="xw" id="profile-window" style="display:none;top:50px;left:50px;width:min(380px,96vw);z-index:220">
+  <div class="xw-tb" onclick="bringToFront('profile-window')">
+    <span class="xw-icon">👤</span>
+    <span class="xw-title">Mein Profil</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('profile-window')">✕</div></div>
+  </div>
+  <div class="dlg-body" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+    <!-- Avatar -->
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="position:relative;flex-shrink:0">
+        <img id="profile-avatar-img" src="" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #316ac5;background:#d4d0c8;display:none">
+        <div id="profile-avatar-placeholder" style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#0a246a,#316ac5);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff">👤</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-weight:bold;font-size:13px" id="profile-username-display">–</div>
+        <div style="font-size:10px;color:#888;margin-top:2px" id="profile-joined">–</div>
+        <label style="margin-top:6px;display:inline-block">
+          <input type="file" id="profile-avatar-input" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+          <span class="xp-btn" style="font-size:10px;padding:2px 8px;cursor:pointer" onclick="document.getElementById('profile-avatar-input').click()">📷 Avatar ändern</span>
+        </label>
+        <button class="xp-btn" style="font-size:10px;padding:2px 8px;margin-left:4px" onclick="removeAvatar()">✕</button>
+      </div>
+    </div>
+    <hr style="border:none;border-top:1px solid #d0cfc8">
+    <!-- Username -->
+    <div class="xp-field">
+      <label>👤 Neuer Username:</label>
+      <input class="xp-in" id="profile-new-username" type="text" maxlength="20" placeholder="Leer = nicht ändern">
+    </div>
+    <!-- Password -->
+    <div class="xp-field">
+      <label>🔒 Neues Passwort:</label>
+      <input class="xp-in" id="profile-new-pw" type="password" maxlength="100" placeholder="Leer = nicht ändern">
+    </div>
+    <div class="err" id="profile-error"></div>
+    <div class="dlg-footer">
+      <button class="xp-btn def" onclick="saveProfile()">💾 Speichern</button>
+      <button class="xp-btn" onclick="closeWin('profile-window')">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TIC TAC TOE WINDOW ═══════════════════════════════════════════════════ -->
+<div class="xw" id="ttt-window" style="display:none;top:60px;left:100px;width:300px;z-index:230">
+  <div class="xw-tb" onclick="bringToFront('ttt-window')">
+    <span class="xw-icon">⭕</span><span class="xw-title" id="ttt-title">Tic Tac Toe</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeGame('ttt')">✕</div></div>
+  </div>
+  <div style="padding:12px;text-align:center">
+    <div id="ttt-status" style="font-size:11px;margin-bottom:8px;min-height:16px;color:#316ac5;font-weight:bold"></div>
+    <div id="ttt-board" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:220px;margin:0 auto 10px"></div>
+    <button class="xp-btn" onclick="resignGame('ttt')" style="font-size:10px">🏳️ Aufgeben</button>
+  </div>
+</div>
+
+<!-- ══ HANGMAN WINDOW ════════════════════════════════════════════════════════ -->
+<div class="xw" id="hangman-window" style="display:none;top:70px;left:120px;width:340px;z-index:230">
+  <div class="xw-tb" onclick="bringToFront('hangman-window')">
+    <span class="xw-icon">🪢</span><span class="xw-title" id="hangman-title">Hangman</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeGame('hangman')">✕</div></div>
+  </div>
+  <div style="padding:12px">
+    <div id="hangman-status" style="font-size:11px;margin-bottom:8px;color:#316ac5;font-weight:bold;text-align:center"></div>
+    <div id="hangman-drawing" style="font-family:monospace;font-size:13px;line-height:1.4;text-align:center;background:#f5f4ef;padding:8px;border:1px solid #d0cfc8;border-radius:2px;white-space:pre;margin-bottom:8px"></div>
+    <div id="hangman-word" style="letter-spacing:8px;font-size:20px;font-weight:bold;text-align:center;margin-bottom:8px;font-family:monospace"></div>
+    <div id="hangman-wrong" style="font-size:11px;color:#cc0000;margin-bottom:8px;text-align:center"></div>
+    <div id="hangman-keys" style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:8px"></div>
+    <div style="text-align:center"><button class="xp-btn" onclick="resignGame('hangman')" style="font-size:10px">🏳️ Aufgeben</button></div>
+  </div>
+</div>
+
+<!-- ══ PATCH NOTES ══════════════════════════════════════════════════════════ -->
+<div class="xw" id="patchnotes-window" style="display:none;top:40px;left:60px;width:min(500px,96vw);height:520px;z-index:220">
+  <div class="xw-tb" onclick="bringToFront('patchnotes-window')">
+    <span class="xw-icon">📋</span>
+    <span class="xw-title">NEF-Chat — Patch Notes</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('patchnotes-window')">✕</div></div>
+  </div>
+  <div style="overflow-y:auto;flex:1;padding:0">
+    <div class="pn-version">
+      <div class="pn-ver-hdr"><span class="pn-badge new">NEU</span> v3.1 — Mini Games &amp; Profilpersonalisierung</div>
+      <ul class="pn-list">
+        <li>🎮 <b>Tic Tac Toe &amp; Hangman</b> — Multiplayer via WebSocket, Einladung über Mitglieder oder DM</li>
+        <li>💣 <b>Minesweeper</b> — Single-Player XP-App, Scoreboard mit Bestzeiten</li>
+        <li>🪟 <b>Verschiebbare Fenster</b> — Alle Fenster können per Drag verschoben werden</li>
+        <li>👤 <b>Profilpersonalisierung</b> — Avatar-Upload, Username &amp; Passwort ändern</li>
+        <li>🏠 <b>Home Ansicht</b> — Stats, Top-User, Mini Games Übersicht (Klick auf NEF-Chat)</li>
+        <li>🎲 <b>Chat-Minigames</b> — /würfeln, /münze, /8ball, /ssp</li>
+        <li>🖼️ <b>Avatare in Nachrichten</b> — Profilbild neben jeder Nachricht</li>
+      </ul>
+    </div>
+    <div class="pn-version">
+      <div class="pn-ver-hdr">v2.9 — Armee Assistent &amp; Reglemente</div>
+      <ul class="pn-list">
+        <li>🪖 <b>Armee Assistent</b> — KI-Kanal mit DRA, Bekleidungsreglement &amp; Stgw 90</li>
+        <li>🗑️ <b>Feature Requests löschen</b> — Admin (obi) kann FR löschen</li>
+        <li>⭐ <b>Gruppen-Admins</b> — Besitzer kann Admins ernennen/entfernen</li>
+        <li>📖 <b>FR Text aufklappbar</b> — Lange Beschreibungen ausklappbar</li>
+        <li>✅ <b>Auto-Accept</b> — Willkommen &amp; Armee Assistent nehmen Anfragen sofort an</li>
+      </ul>
+    </div>
+    <div class="pn-version">
+      <div class="pn-ver-hdr">v2.7 — Reactions, Replies &amp; Notifications</div>
+      <ul class="pn-list">
+        <li>😊 <b>Emoji Reaktionen</b> — Echtzeit-Reaktionen auf Nachrichten</li>
+        <li>↩️ <b>Antworten</b> — Nachrichten mit Zitat beantworten</li>
+        <li>🔔 <b>Notification Bar</b> — Benachrichtigung bei Nachrichten in anderen Gruppen/DMs</li>
+        <li>✉️ <b>DMs in Sidebar</b> — Direktnachrichten direkt in der Gruppen-Sidebar</li>
+      </ul>
+    </div>
+    <div class="pn-version">
+      <div class="pn-ver-hdr">v2.5 — DMs &amp; Kick</div>
+      <ul class="pn-list">
+        <li>✉️ <b>Direktnachrichten</b> — Private 1:1 Chats mit allen Nutzern</li>
+        <li>🥾 <b>Mitglieder kicken</b> — Gruppenbesitzer kann Mitglieder entfernen</li>
+        <li>🔔 <b>Push Notifications</b> — Browser Push auch bei geschlossenem Tab</li>
+        <li>💡 <b>Feature Requests</b> — Ideen einreichen und upvoten</li>
+      </ul>
+    </div>
+    <div class="pn-version">
+      <div class="pn-ver-hdr">v2.4 — GIF &amp; Fixes</div>
+      <ul class="pn-list">
+        <li>🎭 <b>Giphy GIFs</b> — GIF-Suche und Trending direkt im Chat</li>
+        <li>📱 <b>Mobile Optimierung</b> — Bottom Sheets, Hamburger-Menü</li>
+        <li>🖼️ <b>Drag &amp; Drop</b> — Bilder per Drag oder Paste senden</li>
+        <li>🟢 <b>Online-Status</b> — Echtzeit Online-Anzeige aller Nutzer</li>
+      </ul>
+    </div>
+    <div class="pn-version" style="border-bottom:none">
+      <div class="pn-ver-hdr">v1.0 — Launch 🎖️</div>
+      <ul class="pn-list">
+        <li>💬 Gruppen-Chat mit WebSocket</li>
+        <li>👤 Registrierung &amp; Login (bcrypt + JWT)</li>
+        <li>📷 Bilder senden (Upload, max 8 MB)</li>
+        <li>📁 Gruppen mit Beitrittsanfragen</li>
+        <li>🥚 Easter Eggs: #HERREN, #GALLO</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MS SCOREBOARD ════════════════════════════════════════════════════════ -->
+<div class="xw" id="ms-scores-window" style="display:none;top:100px;left:160px;width:240px;z-index:600">
+  <div class="xw-tb" onclick="bringToFront('ms-scores-window')">
+    <span class="xw-icon">🏆</span><span class="xw-title">Minesweeper — Bestzeiten</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('ms-scores-window')">✕</div></div>
+  </div>
+  <div id="ms-scores-list" style="min-height:60px"></div>
+</div>
+
+<!-- ══ MINESWEEPER ════════════════════════════════════════════════════════════ -->
+<div class="xw" id="mines-window" style="display:none;top:80px;left:140px;z-index:230">
+  <div class="xw-tb" onclick="bringToFront('mines-window')">
+    <span class="xw-icon">💣</span><span class="xw-title">Minesweeper</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('mines-window')">✕</div></div>
+  </div>
+  <div style="padding:8px;background:#c0c0c0;border:2px inset #808080">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;background:#c0c0c0;border:2px inset #808080;padding:4px 8px">
+      <div id="mines-count" style="font-family:monospace;font-size:18px;font-weight:bold;color:#c00;background:#000;padding:2px 6px;min-width:40px;text-align:right">010</div>
+      <button onclick="initMines()" style="width:32px;height:32px;font-size:18px;cursor:pointer;border:2px outset #808080;background:#c0c0c0" id="mines-face" title="Neu starten">🙂</button>
+      <button onclick="showMsScores()" style="font-size:12px;border:1px outset #808080;background:#c0c0c0;cursor:pointer;padding:0 4px;height:24px" title="Bestzeiten">🏆</button>
+      <div id="mines-timer" style="font-family:monospace;font-size:18px;font-weight:bold;color:#c00;background:#000;padding:2px 6px;min-width:40px;text-align:right">000</div>
+    </div>
+    <div id="mines-board" style="display:grid;border:2px inset #808080"></div>
+  </div>
+</div>
+
+<!-- ══ GAME INVITE POPUP ══════════════════════════════════════════════════════ -->
+<div id="game-invite-popup" style="display:none;position:fixed;bottom:50px;right:12px;background:#ffffd0;border:2px solid #c0a000;padding:12px 14px;z-index:900;border-radius:4px;box-shadow:3px 3px 8px rgba(0,0,0,.3);max-width:260px">
+  <div style="font-weight:bold;font-size:12px;margin-bottom:6px" id="invite-text">🎮 Spieleinladung</div>
+  <div style="display:flex;gap:6px;margin-top:8px">
+    <button class="xp-btn def" onclick="respondInvite(true)" style="flex:1;font-size:11px">✅ Annehmen</button>
+    <button class="xp-btn" onclick="respondInvite(false)" style="flex:1;font-size:11px">❌ Ablehnen</button>
+  </div>
+</div>
+
+<!-- ══ PATCH NOTES WINDOW ════════════════════════════════════════════════════ -->
+<div class="xw" id="patches-window" style="display:none;top:55px;left:70px;width:min(520px,96vw);z-index:220">
+  <div class="xw-tb" onclick="bringToFront('patches-window')">
+    <span class="xw-icon">📋</span>
+    <span class="xw-title">NEF-Chat — Patch Notes</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('patches-window')">✕</div></div>
+  </div>
+  <div style="max-height:400px;overflow-y:auto">
+    <div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v3.1.0</span><span style="font-size:11px;color:#555">🎮 Mini Games multiplayer (Tic Tac Toe, Hangman), 💣 Minesweeper mit Scoreboard, 🪟 Alle Fenster verschiebbar</span></div></div><div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v3.0.0</span><span style="font-size:11px;color:#555">👤 Profilpersonalisierung mit Avatar, 🏠 Home Ansicht mit Stats, 🎲 /würfeln /münze /8ball /ssp Commands</span></div></div><div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v2.9.0</span><span style="font-size:11px;color:#555">🗑️ Feature Requests löschen (Admin), ⭐ Gruppen-Admins definieren, ✅ Auto-Accept Willkommen & Armee</span></div></div><div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v2.8.0</span><span style="font-size:11px;color:#555">🪖 Armee Assistent KI (DRA + Bekleidung + Stgw 90), 🔔 Auto-Pending-Requests auflösen</span></div></div><div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v2.7.1</span><span style="font-size:11px;color:#555">↩️ Nachrichten beantworten, 😊 Emoji-Reaktionen, 🔔 Notification Bar</span></div></div><div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v2.6.0</span><span style="font-size:11px;color:#555">🎭 GIF Picker in Chat-Pane, ✉️ DMs in Sidebar integriert</span></div></div><div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v2.5.0</span><span style="font-size:11px;color:#555">✉️ Direktnachrichten, 🥾 User aus Gruppen kicken, 🔔 Push-Benachrichtigungen</span></div></div><div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v2.4.0</span><span style="font-size:11px;color:#555">🎭 GIF-Support via Giphy, 💡 Feature Requests, 🟢 Online-Status</span></div></div><div style="padding:8px 12px;border-bottom:1px solid #e0ddd8"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:monospace;font-size:11px;background:#0a246a;color:#fff;padding:1px 5px;border-radius:2px">v2.0.0</span><span style="font-size:11px;color:#555">🐳 Docker + PostgreSQL, 📷 Foto-Upload, 💬 WebSocket Chat</span></div></div>
+  </div>
+  <div style="padding:6px 12px;background:#f5f4ef;border-top:1px solid #d0cfc8;font-size:10px;color:#888;text-align:right">NEF-Chat — nef = nicht erfüllt 😄</div>
+</div>
+
+<!-- ══ 2048 WINDOW ════════════════════════════════════════════════════════ -->
+<div class="xw" id="g2048-window" style="display:none;top:60px;left:120px;z-index:230">
+  <div class="xw-tb" onclick="bringToFront('g2048-window')">
+    <span class="xw-icon">🔢</span>
+    <span class="xw-title">2048</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('g2048-window')">✕</div></div>
+  </div>
+  <div style="padding:10px;background:#f5f4ef;user-select:none">
+    <!-- Score bar -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div style="flex:1">
+        <span style="font-size:10px;color:#888">SCORE</span>
+        <div id="g2048-score" style="font-size:18px;font-weight:bold;color:#0a246a">0</div>
+      </div>
+      <div style="flex:1">
+        <span style="font-size:10px;color:#888">BEST</span>
+        <div id="g2048-best" style="font-size:18px;font-weight:bold;color:#316ac5">0</div>
+      </div>
+      <button class="xp-btn def" onclick="init2048()" style="min-width:0;padding:4px 10px">🔄 Neu</button>
+      <button class="xp-btn" onclick="show2048Scores()" style="min-width:0;padding:4px 8px" title="Bestscores">🏆</button>
+    </div>
+    <!-- Board -->
+    <div id="g2048-board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#bbada0;padding:6px;border-radius:4px;touch-action:none"></div>
+    <!-- Tip -->
+    <div style="font-size:10px;color:#888;margin-top:6px;text-align:center">Pfeiltasten / Wischen zum Verschieben</div>
+  </div>
+</div>
+
+<!-- ══ 2048 SCOREBOARD ════════════════════════════════════════════════════ -->
+<div class="xw" id="g2048-scores-window" style="display:none;top:110px;left:170px;width:260px;z-index:600">
+  <div class="xw-tb" onclick="bringToFront('g2048-scores-window')">
+    <span class="xw-icon">🏆</span><span class="xw-title">2048 — Bestscores</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('g2048-scores-window')">✕</div></div>
+  </div>
+  <div id="g2048-scores-list" style="min-height:60px"></div>
+</div>
+
+<!-- ══ BATTLESHIP WINDOW ════════════════════════════════════════════════════ -->
+<div class="xw" id="ships-window" style="display:none;top:55px;left:90px;width:min(480px,98vw);z-index:230">
+  <div class="xw-tb" onclick="bringToFront('ships-window')">
+    <span class="xw-icon">🚢</span>
+    <span class="xw-title" id="ships-title">Schiffe versenken</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('ships-window')">✕</div></div>
+  </div>
+  <div style="padding:10px;background:#0a2a4a;color:#fff;font-size:11px">
+    <div id="ships-phase-setup" style="display:none">
+      <div style="text-align:center;margin-bottom:8px;font-weight:bold" id="ships-setup-msg">Platziere deine Schiffe</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-bottom:6px" id="ships-fleet-btns"></div>
+      <div id="ships-own-grid" style="display:flex;flex-direction:column;align-items:center"></div>
+      <div style="text-align:center;margin-top:8px">
+        <button class="xp-btn def" id="ships-ready-btn" onclick="shipsReady()" style="display:none">✅ Bereit!</button>
+      </div>
+    </div>
+    <div id="ships-phase-battle" style="display:none">
+      <div style="display:flex;gap:8px;justify-content:space-around;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div style="font-size:10px;margin-bottom:4px;opacity:.7" id="ships-opp-label">Gegner</div>
+          <div id="ships-enemy-grid" style="display:inline-grid;gap:2px"></div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:10px;margin-bottom:4px;opacity:.7">Du</div>
+          <div id="ships-my-grid" style="display:inline-grid;gap:2px"></div>
+        </div>
+      </div>
+      <div id="ships-status" style="text-align:center;margin-top:8px;font-weight:bold;min-height:18px"></div>
+    </div>
+    <div id="ships-phase-wait" style="text-align:center;padding:20px;display:none">
+      <div style="font-size:24px">⏳</div>
+      <div id="ships-wait-msg" style="margin-top:8px">Warte auf Gegner…</div>
+    </div>
+    <div id="ships-phase-solo" style="display:none">
+      <div style="text-align:center;margin-bottom:8px">
+        <button class="xp-btn def" onclick="openShipsSolo()">🔄 Neues Spiel</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-around;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div style="font-size:10px;margin-bottom:4px;opacity:.7">Bot</div>
+          <div id="ships-solo-enemy" style="display:inline-grid;gap:2px"></div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:10px;margin-bottom:4px;opacity:.7">Du</div>
+          <div id="ships-solo-my" style="display:inline-grid;gap:2px"></div>
+        </div>
+      </div>
+      <div id="ships-solo-status" style="text-align:center;margin-top:8px;font-weight:bold"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FEATURE REQUESTS WINDOW ══════════════════════════════════════════════ -->
+<div class="xw" id="features-window" style="display:none;top:50px;left:60px;width:min(600px,96vw);height:500px;z-index:200">
+  <div class="xw-tb" onclick="bringToFront('features-window')">
+    <span class="xw-icon">💡</span>
+    <span class="xw-title">NEF-Chat — Feature Requests</span>
+    <div class="xw-btns"><div class="xw-btn cls" onclick="closeWin('features-window')">✕</div></div>
+  </div>
+  <!-- Tabs: List / Submit -->
+  <div style="display:flex;background:#d4d0c8;border-bottom:2px solid #316ac5;padding:0 8px;margin-top:0;flex-shrink:0">
+    <div class="xp-tab active" id="fr-tab-list"   onclick="frTab('list')"  >📋 Alle Requests</div>
+    <div class="xp-tab"        id="fr-tab-submit"  onclick="frTab('submit')">➕ Neu einreichen</div>
+  </div>
+
+  <!-- List panel -->
+  <div id="fr-panel-list" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div style="padding:5px 8px;background:#ece9d8;border-bottom:1px solid #aca899;display:flex;gap:6px;align-items:center;flex-shrink:0">
+      <span style="font-size:10px;color:#666">👆 Upvoten was du dir wünschst!</span>
+      <button class="xp-btn" onclick="loadFeatures()" style="min-width:0;padding:2px 8px;height:20px;font-size:10px;margin-left:auto">🔄</button>
+    </div>
+    <!-- Column headers -->
+    <div style="display:flex;padding:3px 8px;background:#d4d0c8;border-bottom:1px solid #aca899;font-size:10px;font-weight:bold;flex-shrink:0">
+      <div style="flex:1">Feature</div>
+      <div style="width:80px;text-align:center">Von</div>
+      <div style="width:70px;text-align:center">Status</div>
+      <div style="width:60px;text-align:center">Votes</div>
+    </div>
+    <div id="fr-list" class="xp-lv" style="flex:1;overflow-y:auto"></div>
+  </div>
+
+  <!-- Submit panel -->
+  <div id="fr-panel-submit" style="display:none;padding:14px">
+    <div class="xp-field">
+      <label>💡 Titel (kurz & präzise):</label>
+      <input class="xp-in" id="fr-title" type="text" maxlength="120" placeholder="z.B. Emoji-Reaktionen auf Nachrichten">
+    </div>
+    <div class="xp-field">
+      <label>📝 Beschreibung (optional):</label>
+      <textarea class="xp-in" id="fr-desc" rows="4" placeholder="Erkläre genauer was du dir vorstellst…" style="height:90px;resize:none"></textarea>
+    </div>
+    <div class="err" id="fr-error"></div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px">
+      <button class="xp-btn def" onclick="submitFeature()">💡 Einreichen</button>
+      <button class="xp-btn" onclick="frTab('list')">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BALLOON ════════════════════════════════════════════════════════════ -->
+<div id="balloon" style="display:none"></div>
+
+<!-- ══ TASKBAR ════════════════════════════════════════════════════════════ -->
+<div id="taskbar">
+  <div id="start-btn" onclick="toggleStartMenu()"><span style="font-size:18px">🪟</span> Start</div>
+  <div id="tb-windows">
+    <div class="tb-btn active" id="tb-main" onclick="toggleWin('main-window')"><span>💬</span> NEF-Chat</div>
+    <div class="tb-btn" id="tb-groups" style="display:none" onclick="toggleWin('all-groups-window')"><span>🌐</span> Gruppen</div>
+    <div class="tb-btn" id="tb-reqs"   style="display:none" onclick="toggleWin('requests-window')"><span>📬</span> Anfragen</div>
+  </div>
+  <div id="systray">
+    <span id="online-count" title="Online-Nutzer" style="color:#fff;font-size:11px"></span>
+    <span id="ws-dot" title="Verbindungsstatus" style="width:8px;height:8px;border-radius:50%;background:#888;display:inline-block;flex-shrink:0"></span>
+    <span id="clock">00:00</span>
+  </div>
+</div>
+
+
+<script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+let _pickDialog = null;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ── State ──────────────────────────────────────────────────────────────────
+let token        = localStorage.getItem('xpc_token');
+let me           = null;
+let allGroups    = [];
+let reqCounts    = {};
+let curGroupId   = null;
+let ws           = null;
+let topZ         = 200;
+let selectedFile = null;
+let onlineUsers  = new Set();
+let gifPickerOpen = false;
+let homeScreenOpen = false;
+let serverConfig  = { hasGif: false, hasPush: false, vapidPublicKey: null };
+let pushSub       = null;
+let pushOn        = false;
+let curDmUserId   = null;   // active DM conversation
+let dmUsers       = [];     // cached user list
+let allMembers    = [];     // cached members for current group
+
+// ── Init ───────────────────────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  updateClock(); setInterval(updateClock, 1000);
+  setupDragDrop();
+  if (!token) { showEl('login-overlay'); return; }
+  try {
+    const p = JSON.parse(atob(token.split('.')[1]));
+    me = { id: p.id, username: p.username, avatarUrl: null };
+    loadMyAvatar();
+    setText('sb-user', `🎖️ ${me.username}`);
+    await loadGroups();
+    connectWS();
+    hideEl('login-overlay');
+    initPush();
+    loadServerConfig();
+  } catch {
+    localStorage.removeItem('xpc_token'); token = null; showEl('login-overlay');
+  }
+});
+
+// ── Drag & Drop ────────────────────────────────────────────────────────────
+function setupDragDrop() {
+  const chatPane = document.querySelector('.chat-pane');
+  if (!chatPane) return;
+  let dc = 0;
+  document.addEventListener('dragover', e => e.preventDefault());
+  document.addEventListener('drop',     e => e.preventDefault());
+  chatPane.addEventListener('dragenter', e => {
+    e.preventDefault();
+    if (!curGroupId || ![...e.dataTransfer.types].includes('Files')) return;
+    dc++; getDropOverlay()?.classList.add('active');
+  });
+  chatPane.addEventListener('dragleave', () => {
+    dc--; if (dc <= 0) { dc = 0; getDropOverlay()?.classList.remove('active'); }
+  });
+  chatPane.addEventListener('drop', e => {
+    e.preventDefault(); dc = 0; getDropOverlay()?.classList.remove('active');
+    if (!curGroupId) return;
+    const f = e.dataTransfer.files[0]; if (f) handleFileSelected(f);
+  });
+  document.addEventListener('paste', e => {
+    if (!curGroupId) return;
+    const item = [...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
+    if (item) handleFileSelected(item.getAsFile());
+  });
+}
+function getDropOverlay() { return document.getElementById('drop-overlay'); }
+
+// ── Mobile ─────────────────────────────────────────────────────────────────
+function isMobile() { return window.innerWidth <= 640; }
+function openSidebar()  { document.getElementById('groups-pane').classList.add('open');    document.getElementById('sidebar-backdrop').classList.add('open'); }
+function closeSidebar() { document.getElementById('groups-pane').classList.remove('open'); document.getElementById('sidebar-backdrop').classList.remove('open'); }
+function openSheet(id) {
+  closeAllSheets(); showEl(id);
+  document.getElementById('sheet-backdrop').style.display = '';
+  bringToFront(id);
+}
+function closeAllSheets() {
+  ['all-groups-window','requests-window','features-window','patches-window'].forEach(hideEl);
+  document.getElementById('sheet-backdrop').style.display = 'none';
+}
+
+// ── Auth ───────────────────────────────────────────────────────────────────
+function switchTab(t) {
+  ['login','register'].forEach(n => {
+    document.getElementById(`tab-${n}`).classList.toggle('active', n===t);
+    document.getElementById(`panel-${n}`).style.display = n===t ? '' : 'none';
+  });
+}
+async function doLogin() {
+  const username=val('login-user').trim(), password=val('login-pass');
+  setErr('login-error','');
+  if (!username||!password) return setErr('login-error','Bitte alle Felder ausfüllen');
+  try { onAuth(await api('/api/login','POST',{username,password})); }
+  catch(e) { setErr('login-error',e.message); }
+}
+async function doRegister() {
+  const username=val('reg-user').trim(), password=val('reg-pass'), confirm=val('reg-confirm');
+  setErr('reg-error','');
+  if (!username||!password) return setErr('reg-error','Bitte alle Felder ausfüllen');
+  if (password!==confirm)   return setErr('reg-error','Kennwörter stimmen nicht überein');
+  try { onAuth(await api('/api/register','POST',{username,password})); }
+  catch(e) { setErr('reg-error',e.message); }
+}
+function onAuth(data) {
+  token=data.token; me={id:data.id,username:data.username,avatarUrl:null};
+  localStorage.setItem('xpc_token',token);
+  setText('sb-user',`🎖️ ${me.username}`);
+  hideEl('login-overlay'); connectWS(); loadGroups(); initPush(); loadServerConfig();
+}
+function doLogout() {
+  if (!confirm('Wirklich abmelden?')) return;
+  localStorage.removeItem('xpc_token'); if (ws) ws.close(); location.reload();
+}
+
+// ── WebSocket ──────────────────────────────────────────────────────────────
+function connectWS() {
+  const proto = location.protocol==='https:'?'wss:':'ws:';
+  ws = new WebSocket(`${proto}//${location.host}`);
+  ws.onopen = () => ws.send(JSON.stringify({type:'auth',token}));
+  ws.onmessage = async ({data}) => {
+    let m; try { m=JSON.parse(data); } catch { return; }
+    if      (m.type==='auth_ok')           setWsStatus(true);
+    else if (m.type==='online_users')      onOnlineUsers(m);
+    else if (m.type==='message')           onIncoming(m);
+    else if (m.type==='join_request')    { loadReqCounts(); balloon('📬 Beitrittsanfrage',`${esc(m.username)} möchte "${esc(m.groupName)}" beitreten`); showRequestsWindow(); }
+    else if (m.type==='request_accepted'){ balloon('✅ Anfrage angenommen!',`Du bist jetzt in "${esc(m.groupName)}"!`); loadGroups(); }
+    else if (m.type==='request_rejected')  balloon('❌ Anfrage abgelehnt',`Anfrage für "${esc(m.groupName)}" abgelehnt.`);
+    else if (m.type==='kicked') {
+      balloon('🥾 Gekickt!', `Du wurdest aus "${esc(m.groupName)}" entfernt.`);
+      curGroupId = null;
+      document.querySelector('.chat-hdr-title').textContent = '💬 NEF-Chat';
+      hideEl('input-bar'); hideEl('members-btn');
+      document.getElementById('messages-box').innerHTML = '<div class="sys-msg" style="padding:30px">Du wurdest aus der Gruppe entfernt.</div>';
+      await loadGroups();
+    }
+    else if (m.type==='dm')              onIncomingDm(m);
+    else if (m.type && m.type.startsWith('game')) handleGameWS(m);
+    else if (m.type==='reaction_update') onReactionUpdate(m);
+  };
+  ws.onclose = () => { setWsStatus(false); setTimeout(()=>{ if(token) connectWS(); },3500); };
+  ws.onerror = () => ws.close();
+}
+function setWsStatus(ok) {
+  const dot = document.getElementById('ws-dot');
+  if (dot) { dot.style.background = ok?'#44dd44':'#dd4444'; dot.style.boxShadow = ok?'0 0 5px #44dd44':'none'; }
+  setText('sb-ws', ok?'🟢 Verbunden':'🔴 Getrennt…');
+}
+function onOnlineUsers(m) {
+  onlineUsers = new Set(m.userIds);
+  const el = document.getElementById('online-count');
+  if (el) el.textContent = onlineUsers.size > 1 ? `👥 ${onlineUsers.size}` : '';
+  renderMyGroups();
+}
+function onIncoming(m) {
+  if (m.groupId===curGroupId) appendMsg(m,true);
+  else {
+    const el=document.querySelector(`.g-item[data-id="${m.groupId}"]`);
+    if(el) {
+      el.style.fontWeight='bold';
+      if (!el.querySelector('.unread-dot')) {
+        const dot=ce('span'); dot.className='unread-dot';
+        dot.style.cssText='display:inline-block;width:8px;height:8px;border-radius:50%;background:#cc0000;margin-left:5px;flex-shrink:0';
+        el.appendChild(dot);
+      }
+    }
+    const g=allGroups.find(x=>x.id===m.groupId);
+    showNotifBar('💬', `${m.username} in ${g?g.name:'Gruppe'}: ${m.text?m.text.slice(0,50):m.image_url?'📷 Foto':'🎭 GIF'}`,
+      { type:'group', id:m.groupId });
+  }
+}
+
+// ── Groups ─────────────────────────────────────────────────────────────────
+async function loadGroups() {
+  try { allGroups=await api('/api/groups'); renderMyGroups(); await loadReqCounts(); loadDmUnread();
+    if (isVisible('all-groups-window')) renderAllGroups(); } catch {}
+}
+async function loadAndRenderAll() { await loadGroups(); renderAllGroups(); }
+function renderMyGroups() {
+  const mine=allGroups.filter(g=>g.is_member);
+  const el=document.getElementById('my-groups-list');
+  if (!mine.length) { el.innerHTML='<div class="sys-msg" style="padding:12px 8px">Noch keine Gruppen.</div>'; return; }
+  el.innerHTML='';
+  mine.forEach(g => {
+    const d=ce('div'); d.className='g-item'+(g.id===curGroupId?' sel':''); d.dataset.id=g.id;
+    d.onclick=()=>{ selectGroup(g.id); closeSidebar(); };
+    const cnt=reqCounts[g.id]||0;
+    d.innerHTML=`<span class="gi">${g.owner_id===me.id?'👑':'💬'}</span>`+
+      `<span class="gn">${esc(g.name)}</span>`+(cnt?`<span class="badge">${cnt}</span>`:'');
+    el.appendChild(d);
+  });
+}
+async function loadReqCounts() {
+  try {
+    const rows=await api('/api/requests/count');
+    reqCounts={}; rows.forEach(r=>reqCounts[r.group_id]=r.count);
+    const total=rows.reduce((a,b)=>a+b.count,0);
+    if (total) { showEl('mi-requests'); showEl('tb-reqs'); document.getElementById('tb-reqs').innerHTML=`<span>📬</span> Anfragen (${total})`; }
+    else { hideEl('mi-requests'); hideEl('tb-reqs'); }
+    renderMyGroups();
+  } catch {}
+}
+async function selectGroup(id) {
+  curGroupId=id; curDmUserId=null;
+  const g=allGroups.find(x=>x.id===id); if(!g) return;
+  document.querySelectorAll('.g-item').forEach(el=>{ el.style.fontWeight=''; el.querySelector('.unread-dot')?.remove(); });
+  document.querySelectorAll('.dm-row').forEach(el=>el.classList.remove('active'));
+  // Restore group chat header
+  const chatHdr=document.querySelector('.chat-hdr'); if(chatHdr) chatHdr.style.display='';
+  document.querySelector('.chat-hdr-title').textContent=`💬 ${g.name}`;
+  setText('sb-group',`📁 ${esc(g.name)}`); setText('sb-members',`👥 ${g.member_count}`);
+  showEl('input-bar'); cancelPreview(); closeGifPicker();
+  document.getElementById('photo-btn').disabled=false;
+  document.getElementById('gif-btn').style.display='';
+  document.getElementById('gif-btn').disabled=!serverConfig.hasGif;
+  // Restore group send handlers (might have been overridden by DM)
+  const msgInp=document.getElementById('msg-input');
+  msgInp.placeholder='Nachricht…';
+  msgInp.onkeydown=e=>{ if(e.key==='Enter') sendMessage(); };
+  document.querySelector('#input-bar .xp-btn.def').onclick=sendMessage;
+  document.getElementById('members-btn').style.display='';
+  renderMyGroups();
+  document.getElementById('messages-box').innerHTML=
+    '<div id="drop-overlay"><div class="drop-icon">📷</div><div class="drop-text">Bild hier ablegen</div></div>'+
+    '<div class="sys-msg">Lade…</div>';
+  setupDragDrop();
+  try { renderMsgs(await api(`/api/groups/${id}/messages`)); }
+  catch { document.getElementById('messages-box').innerHTML='<div class="sys-msg">⚠️ Fehler</div>'; }
+  document.getElementById('msg-input').focus();
+}
+
+// ── Messages ───────────────────────────────────────────────────────────────
+function renderMsgs(msgs) {
+  const box=document.getElementById('messages-box');
+  const ov=document.getElementById('drop-overlay');
+  if (!msgs.length) { box.innerHTML=''; if(ov)box.appendChild(ov); box.insertAdjacentHTML('beforeend','<div class="sys-msg">Noch keine Nachrichten 🎉</div>'); return; }
+  box.innerHTML=''; if(ov)box.appendChild(ov);
+  msgs.forEach(m=>appendMsg(m,false)); box.scrollTop=box.scrollHeight;
+}
+function appendMsg(m, scroll) {
+  const box=document.getElementById('messages-box');
+  const isMe=(m.userId||m.user_id)===me.id;
+  const uid=m.userId||m.user_id;
+  const senderOnline=onlineUsers.has(uid);
+  const time=new Date(m.created_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  const dot=senderOnline?'<span class="online-dot" style="margin-left:3px"></span>':'';
+  const msgId=m.id;
+  const isBot=(m.userId||m.user_id)===0 || m.username==='nef-bot';
+  const d=ce('div'); d.className='msg'+(isMe?' own':isBot?' bot':''); d.dataset.id=msgId;
+  // Avatar
+  const av = m.avatar_url||m.avatarUrl;
+  const avEl = av
+    ? `<img class="msg-avatar" src="${esc(av)}" alt="">`
+    : `<div class="msg-avatar-placeholder">${esc(m.username||'?').charAt(0).toUpperCase()}</div>`;
+
+  // Reply quote
+  let html='';
+  if (m.reply_to && m.reply_preview) {
+    html+=`<div class="reply-quote" style="cursor:pointer" onclick="scrollToMsg(${m.reply_to})">${renderMarkdown(m.reply_preview.length>100?m.reply_preview.slice(0,98)+'…':m.reply_preview)}</div>`;
+  }
+
+  // Header
+  html+=`<div class="msg-hdr"><span class="msg-user">${esc(m.username)}</span>${dot}<span class="msg-time">${time}</span></div>`;
+
+  // Content
+  const isGif=m.image_url&&(m.image_url.includes('giphy.com')||m.image_url.toLowerCase().endsWith('.gif'));
+  if (m.image_url && isGif) {
+    html+=`<div class="msg-gif"><img src="${esc(m.image_url)}" alt="GIF" title="${esc(m.text||'GIF')}" onclick="openLightbox('${esc(m.image_url)}')"></div>`;
+    if (m.text) html+=`<div class="msg-caption">💬 ${esc(m.text)}</div>`;
+  } else if (m.image_url) {
+    html+=`<div class="msg-img"><img src="${esc(m.image_url)}" alt="Foto" loading="lazy" onclick="openLightbox('${esc(m.image_url)}')" title="Klicken"></div>`;
+    if (m.text) html+=`<div class="msg-caption">💬 ${esc(m.text)}</div>`;
+  } else if (m.text) {
+    html+=`<div class="msg-txt">${renderMarkdown(m.text)}</div>`;
+  }
+
+  // Action buttons — use data attrs to avoid quote-escaping issues in onclick
+  html+=`<div class="msg-actions">
+    <button class="msg-action-btn" title="Reagieren" onclick="showEmojiPicker(${msgId},this)">😊</button>
+    <button class="msg-action-btn reply-btn" title="Antworten" data-id="${msgId}" data-user="${esc(m.username)}" onclick="replyClick(this)">↩️</button>
+  </div>`;
+
+  // Reactions bar
+  html+=`<div class="reactions-bar"></div>`;
+
+  // Wrap in avatar layout
+  const fullHtml = `<div style="flex-shrink:0">${avEl}</div><div class="msg-content">${html}<div class="reactions-bar"></div></div>`;
+  d.innerHTML = fullHtml;
+  // Move reactions-bar reference
+  const reactBar = d.querySelector('.reactions-bar');
+
+  box.appendChild(d);
+  if (scroll) box.scrollTop=box.scrollHeight;
+}
+// ── Markdown renderer ─────────────────────────────────────────────────────────
+function renderMarkdown(text) {
+  let t = esc(text);
+  // Fenced code blocks ```...```
+  t = t.replace(/```([^`]*?)```/gs, (_,c)=>`<pre style="background:#f0f0f0;padding:4px 6px;border-radius:2px;font-family:monospace;font-size:11px;overflow-x:auto;white-space:pre-wrap;margin:2px 0">${c.trim()}</pre>`);
+  // URLs → clickable links
+  t = t.replace(/(https?:\/\/[^\s<>"&]+)/g, function(url) {
+    var d = url.length > 50 ? url.slice(0,47)+'…' : url;
+    return '<a href="'+url+'" target="_blank" rel="noopener noreferrer" style="color:#316ac5;text-decoration:underline">'+d+'</a>';
+  });
+  // ### / ## / # headers
+  t = t.replace(/^### (.+)$/gm, '<strong style="font-size:11px">$1</strong>');
+  t = t.replace(/^## (.+)$/gm, '<strong style="font-size:12px">$1</strong>');
+  t = t.replace(/^# (.+)$/gm, '<strong style="font-size:13px">$1</strong>');
+  // **bold**
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // *italic*
+  t = t.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  // `code`
+  t = t.replace(/`([^`]+)`/g, '<code style="background:#f0f0f0;padding:1px 4px;border-radius:2px;font-family:monospace;font-size:11px">$1</code>');
+  // > blockquote
+  t = t.replace(/^&gt; (.+)$/gm, '<span style="border-left:3px solid #aaa;padding-left:6px;color:#666;display:block">$1</span>');
+  // --- horizontal rule
+  t = t.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid #ccc;margin:4px 0">');
+  // - / * bullet list
+  t = t.replace(/^[*-] (.+)$/gm, '• $1');
+  // line breaks
+  t = t.replace(/\n/g, '<br>');
+  return t;
+}
+function scrollToMsg(id) {
+  const el = document.querySelector(`[data-id="${id}"]`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('msg-highlight');
+  void el.offsetWidth;
+  el.classList.add('msg-highlight');
+}
+// ── Easter Eggs ───────────────────────────────────────────────────────────
+function checkEasterEgg(text) {
+  const cmd = text.trim().toUpperCase();
+  if (cmd === '#HERREN') {
+    const totalWeeks  = 18;
+    const currentWeek = 10;
+    const remaining   = totalWeeks - currentWeek;
+    const pct         = Math.round((remaining / totalWeeks) * 100);
+    const bar         = '█'.repeat(Math.round((currentWeek/totalWeeks)*20)) + '░'.repeat(20-Math.round((currentWeek/totalWeeks)*20));
+    return `🎖️ RS HERREN — Woche ${currentWeek} von ${totalWeeks}
+${bar}
+Noch ${remaining} Wochen (${pct}% verbleibend)
+Durchhalten! 💪`;
+  }
+  if (cmd === '#GALLO') {
+    const totalWeeks  = 72;
+    const currentWeek = 10;
+    const remaining   = totalWeeks - currentWeek;
+    const pct         = Math.round((remaining / totalWeeks) * 100);
+    const done        = Math.round((currentWeek/totalWeeks)*100);
+    const bar         = '█'.repeat(Math.round((currentWeek/totalWeeks)*20)) + '░'.repeat(20-Math.round((currentWeek/totalWeeks)*20));
+    return `😤 GALLO-RECHNER — Woche ${currentWeek} von ${totalWeeks}
+${bar}
+${done}% geschafft — noch ${remaining} Wochen (${pct}% übrig)
+Gallo macht weiter! 🫡`;
+  }
+  return null;
+}
+
+function sendMessage() {
+  const inp=document.getElementById('msg-input');
+  const text=inp.value.trim();
+  if (!text||!curGroupId) return;
+  if (!ws||ws.readyState!==WebSocket.OPEN) { balloon('⚠️ Nicht verbunden','Keine Verbindung.'); return; }
+
+  // Mini game check
+  const game = checkMiniGame(text);
+  if (game) {
+    inp.value='';
+    const box=document.getElementById('messages-box');
+    const d=ce('div'); d.className='msg own';
+    d.style.borderLeftColor='#8040c0'; d.style.background='#f5f0fc';
+    const time=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    const initLetter = me.username.charAt(0).toUpperCase();
+    const avEl = me.avatarUrl
+      ? `<img class="msg-avatar" src="${esc(me.avatarUrl)}">`
+      : `<div class="msg-avatar-placeholder">${initLetter}</div>`;
+    d.innerHTML=`<div style="flex-shrink:0">${avEl}</div><div class="msg-content"><div class="msg-hdr"><span class="msg-user">${esc(me.username)}</span><span class="msg-time">${time}</span></div><div class="msg-txt" style="white-space:pre-wrap">${esc(game).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div></div>`;
+    box.appendChild(d); box.scrollTop=box.scrollHeight;
+    return;
+  }
+  // Easter egg check — show locally only, don't send to server
+  const egg = checkEasterEgg(text);
+  if (egg) {
+    inp.value='';
+    const box=document.getElementById('messages-box');
+    const d=ce('div'); d.className='msg own';
+    d.style.borderLeftColor='#cc8800'; d.style.background='#fffbe8';
+    const time=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    d.innerHTML=`<div class="msg-hdr"><span class="msg-user" style="color:#cc8800">🥚 Easter Egg</span><span class="msg-time">${time}</span></div>`+
+      `<div class="msg-txt" style="white-space:pre-wrap;font-family:monospace;font-size:11px">${esc(egg)}</div>`;
+    box.appendChild(d); box.scrollTop=box.scrollHeight;
+    return;
+  }
+
+  const payload = { type:'message', groupId:curGroupId, text };
+  if (replyTo) {
+    payload.replyTo = replyTo.id;
+    payload.replyPreview = `${replyTo.username}: ${replyTo.text}`;
+    cancelReply();
+  }
+  ws.send(JSON.stringify(payload));
+  inp.value=''; inp.focus();
+}
+
+// ── Photo Upload ───────────────────────────────────────────────────────────
+function triggerPhotoInput() { if (!curGroupId && !curDmUserId) return; document.getElementById('file-input').value=''; document.getElementById('file-input').click(); }
+function onFileSelected(e) { handleFileSelected(e.target.files[0]); }
+function handleFileSelected(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) return balloon('⚠️ Fehler','Nur Bilddateien erlaubt');
+  if (file.size>8*1024*1024) return balloon('⚠️ Fehler','Bild zu gross (max. 8 MB)');
+  selectedFile=file;
+  const url=URL.createObjectURL(file);
+  document.getElementById('preview-thumb').src=url;
+  const n=file.name; setText('preview-filename', n.length>30?n.slice(0,28)+'…':n);
+  document.getElementById('preview-caption').value='';
+  document.getElementById('upload-preview').style.display='flex';
+  document.getElementById('preview-caption').focus();
+}
+function cancelPreview() {
+  selectedFile=null;
+  document.getElementById('upload-preview').style.display='none';
+  document.getElementById('preview-thumb').src='';
+}
+async function sendPhoto() {
+  if (!selectedFile || (!curGroupId && !curDmUserId)) return;
+  const caption=document.getElementById('preview-caption').value.trim();
+  const btn=document.querySelector('.send-preview');
+  const prog=document.getElementById('upload-prog');
+  btn.disabled=true; btn.textContent='⏳ …'; prog.style.width='30%';
+  const fd=new FormData(); fd.append('image',selectedFile); if (caption) fd.append('caption',caption);
+  try {
+    prog.style.width='70%';
+    const uploadEndpoint = (curDmUserId && !curGroupId) ? `/api/dm/${curDmUserId}/upload` : `/api/groups/${curGroupId}/upload`;
+    const r=await fetch(uploadEndpoint,{method:'POST',headers:{'Authorization':`Bearer ${token}`},body:fd});
+    prog.style.width='100%';
+    if (!r.ok) { const d=await r.json(); throw new Error(d.error||'Upload fehlgeschlagen'); }
+    cancelPreview(); setTimeout(()=>prog.style.width='0',400);
+  } catch(e) { balloon('⚠️ Upload Fehler',e.message); prog.style.width='0'; }
+  finally { btn.disabled=false; btn.textContent='📤 Senden'; }
+}
+
+// ── GIF Picker ─────────────────────────────────────────────────────────────
+function toggleGifPicker() {
+  if (!curGroupId && !curDmUserId) return;
+  gifPickerOpen = !gifPickerOpen;
+  const picker = document.getElementById('gif-picker');
+  picker.classList.toggle('open', gifPickerOpen);
+  if (gifPickerOpen) {
+    document.getElementById('gif-search').focus();
+    if (!document.getElementById('gif-grid').children.length) loadTrending();
+  }
+}
+function closeGifPicker() {
+  gifPickerOpen = false;
+  document.getElementById('gif-picker')?.classList.remove('open');
+}
+async function searchGifs() {
+  const q = document.getElementById('gif-search').value.trim();
+  if (!q) { loadTrending(); return; }
+  setGifStatus('🔍 Suche…');
+  try {
+    const data = await api(`/api/gif/search?q=${encodeURIComponent(q)}&limit=24`);
+    renderGifs(data.results);
+    setGifStatus(data.results.length ? `${data.results.length} GIFs` : 'Nichts gefunden');
+  } catch(e) { setGifStatus('⚠️ ' + e.message); }
+}
+async function loadTrending() {
+  setGifStatus('🔥 Lade Trending…');
+  try { const data=await api('/api/gif/trending'); renderGifs(data.results); setGifStatus('🔥 Trending'); }
+  catch(e) { setGifStatus('⚠️ ' + e.message); }
+}
+function renderGifs(gifs) {
+  const grid=document.getElementById('gif-grid'); grid.innerHTML='';
+  if (!gifs||!gifs.length) { grid.innerHTML='<div style="padding:20px;color:#888;font-size:11px;text-align:center">Keine GIFs</div>'; return; }
+  gifs.forEach(gif => {
+    const d=ce('div'); d.className='gif-thumb'; d.title=gif.title||'GIF'; d.onclick=()=>sendGif(gif);
+    const img=ce('img'); img.src=gif.preview||gif.url; img.alt=gif.title||'GIF'; img.loading='lazy';
+    d.appendChild(img); grid.appendChild(d);
+  });
+}
+function setGifStatus(msg) { const el=document.getElementById('gif-status'); if(el) el.textContent=msg; }
+async function sendGif(gif) {
+  closeGifPicker();
+  // DM mode
+  if (curDmUserId && !curGroupId) {
+    const gifUrl = typeof gif === 'string' ? gif : gif?.images?.original?.url || gif?.url || '';
+    const box=document.getElementById('messages-box');
+    const time=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    const d=ce('div'); d.className='msg own';
+    d.innerHTML=`<div class="msg-hdr"><span class="msg-user">Du</span><span class="msg-time">${time}</span></div>`+
+      `<div class="msg-gif"><img src="${esc(gifUrl)}" alt="GIF" onclick="openLightbox('${esc(gifUrl)}')"></div>`;
+    box.appendChild(d); box.scrollTop=box.scrollHeight;
+    try { await api(`/api/dm/${curDmUserId}`,'POST',{image_url: gifUrl}); }
+    catch(e) { balloon('⚠️ GIF Fehler',e.message); d.remove(); }
+    return;
+  }
+  if (!curGroupId) return;
+  try {
+    const r=await fetch(`/api/groups/${curGroupId}/gif`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body:JSON.stringify({gifUrl:gif.url, title:gif.title||'GIF'})
+    });
+    if (!r.ok) { const d=await r.json(); throw new Error(d.error); }
+  } catch(e) { balloon('⚠️ GIF Fehler',e.message); }
+}
+
+// ── Config ─────────────────────────────────────────────────────────────────
+async function loadServerConfig() {
+  try {
+    serverConfig = await api('/api/config');
+    serverConfig.isAdmin = (me && me.username === 'obi');
+    updatePushBtn();
+    const gifBtn = document.getElementById('gif-btn');
+    if (gifBtn && (curGroupId || curDmUserId)) gifBtn.disabled = !serverConfig.hasGif;
+    if (gifBtn && !serverConfig.hasGif) { gifBtn.style.opacity='0.4'; gifBtn.title='GIF: Kein GIPHY_API_KEY in .env'; }
+  } catch {}
+}
+
+// ── Sidebar Tab Switcher ────────────────────────────────────────────────────
+let curSidebarTab = 'groups';
+let replyTo        = null;   // { id, username, text }
+let notifBarTimer  = null;
+let notifBarTarget = null;   // { type:'dm'|'group', id, username }
+const QUICK_EMOJIS = ['👍','❤️','😂','😮','😢','😡','🔥','💀','✅','🎖️','💯','🤣'];
+
+function sidebarTab(tab) {
+  curSidebarTab = tab;
+  const isGroups = tab === 'groups';
+
+  // Tab styling
+  document.getElementById('sidebar-tab-groups').style.background = isGroups ? '#f5f4ef' : '';
+  document.getElementById('sidebar-tab-groups').style.borderBottom = isGroups ? '2px solid #316ac5' : '';
+  document.getElementById('sidebar-tab-dms').style.background    = !isGroups ? '#f5f4ef' : '';
+  document.getElementById('sidebar-tab-dms').style.borderBottom  = !isGroups ? '2px solid #316ac5' : '';
+
+  // Panels
+  document.getElementById('sidebar-groups-panel').style.display = isGroups ? 'flex' : 'none';
+  document.getElementById('sidebar-dms-panel').style.display    = !isGroups ? 'flex' : 'none';
+
+  if (!isGroups && !dmUsers.length) loadDmUsers();
+}
+
+// ── DM ─────────────────────────────────────────────────────────────────────
+async function loadDmUsers() {
+  const el = document.getElementById('dm-user-list'); if (!el) return;
+  el.innerHTML = '<div class="sys-msg" style="padding:8px">Lade…</div>';
+  try {
+    dmUsers = await api('/api/users');
+    renderDmUserList(dmUsers);
+  } catch(e) { el.innerHTML = `<div class="sys-msg">⚠️ ${esc(e.message)}</div>`; }
+}
+function filterDmUsers() {
+  const q = (document.getElementById('dm-search')?.value||'').toLowerCase();
+  renderDmUserList(q ? dmUsers.filter(u=>u.username.toLowerCase().includes(q)) : dmUsers);
+}
+function renderDmUserList(users) {
+  const el = document.getElementById('dm-user-list'); if (!el) return;
+  if (!users.length) { el.innerHTML='<div class="sys-msg" style="padding:8px">Keine Nutzer</div>'; return; }
+  el.innerHTML='';
+  users.forEach(u => {
+    const d=ce('div'); d.className='dm-row'+(u.id===curDmUserId?' active':'');
+    d.dataset.uid=u.id; d.onclick=()=>openDmConvo(u.id, u.username);
+    const onDot=onlineUsers.has(u.id)?'<span class="online-dot" style="flex-shrink:0"></span>':'<span style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;flex-shrink:0"></span>';
+    d.innerHTML=`${onDot}<span class="dm-name">${esc(u.username)}</span>`+
+      (u.unread?`<span class="dm-unread-badge">${u.unread}</span>`:'');
+    el.appendChild(d);
+  });
+}
+async function openDmConvo(uid, username) {
+  curDmUserId = uid;
+  curGroupId  = null; // deactivate group chat
+
+  // Update sidebar selection
+  document.querySelectorAll('.dm-row').forEach(r=>{ r.classList.toggle('active',parseInt(r.dataset.uid)===uid); if(parseInt(r.dataset.uid)===uid) r.querySelector('.unread-dot')?.remove(); });
+  document.querySelectorAll('.g-item').forEach(el=>el.classList.remove('sel'));
+
+  // Show DM header, hide group header
+  const dmGameBtn = document.getElementById('dm-game-btn');
+  if (dmGameBtn) { dmGameBtn.style.display=''; dmGameBtn.dataset.username=username; }
+  document.getElementById('members-btn').style.display='none';
+  document.querySelector('.chat-hdr-title').textContent=`✉️ @${username}`;
+  // Keep chat-hdr visible (mobile menu button lives there)
+
+  setText('sb-group', `✉️ DM mit @${username}`); setText('sb-members','');
+
+  // Show input bar, disable group-only buttons
+  showEl('input-bar');
+  document.getElementById('photo-btn').disabled=false;
+  document.getElementById('gif-btn').style.display='';
+  document.getElementById('gif-btn').disabled=!serverConfig.hasGif;
+  document.getElementById('members-btn').style.display='none';
+  closeGifPicker();
+
+  // Override send to use DM
+  document.getElementById('msg-input').placeholder='DM schreiben…';
+  document.getElementById('msg-input').onkeydown = e => { if(e.key==='Enter') sendDm(); };
+  document.querySelector('#input-bar .xp-btn.def').onclick = sendDm;
+
+  document.getElementById('messages-box').innerHTML='<div class="sys-msg">Lade…</div>';
+
+  try {
+    const msgs = await api(`/api/dm/${uid}`);
+    renderDmMsgs(msgs, uid, username);
+    const u=dmUsers.find(x=>x.id===uid); if(u) u.unread=0;
+    renderDmUserList(dmUsers); loadDmUnread();
+  } catch(e) {
+    document.getElementById('messages-box').innerHTML=`<div class="sys-msg">⚠️ ${esc(e.message)}</div>`;
+  }
+  document.getElementById('msg-input').focus();
+  closeSidebar();
+}
+function renderDmMsgs(msgs, uid, username) {
+  const box=document.getElementById('messages-box');
+  const ov=document.getElementById('drop-overlay');
+  box.innerHTML=''; if(ov) box.appendChild(ov);
+  if (!msgs.length) { box.insertAdjacentHTML('beforeend','<div class="sys-msg">Noch keine Nachrichten mit @'+esc(username)+' — schreib was! 👋</div>'); return; }
+  msgs.forEach(m=>{
+    const isMe=m.from_id===me.id;
+    const name=isMe?'Du':esc(username);
+    const time=new Date(m.created_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    const d=ce('div'); d.className='msg'+(isMe?' own':'');
+    let html=`<div class="msg-hdr"><span class="msg-user">${name}</span><span class="msg-time">${time}</span></div>`;
+    if (m.image_url) {
+      const isGif=m.image_url.includes('giphy.com')||m.image_url.toLowerCase().endsWith('.gif');
+      html+=isGif
+        ?`<div class="msg-gif"><img src="${esc(m.image_url)}" alt="GIF" onclick="openLightbox('${esc(m.image_url)}')"></div>`
+        :`<div class="msg-img"><img src="${esc(m.image_url)}" alt="Foto" loading="lazy" onclick="openLightbox('${esc(m.image_url)}')"></div>`;
+      if (m.text) html+=`<div class="msg-caption">💬 ${esc(m.text)}</div>`;
+    } else { html+=`<div class="msg-txt">${esc(m.text)}</div>`; }
+    d.innerHTML=html;
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+async function sendDm() {
+  const inp=document.getElementById('msg-input');
+  const text=inp.value.trim(); if (!text||!curDmUserId) return;
+  inp.value='';
+  // Append immediately — don't wait for WS echo
+  const box=document.getElementById('messages-box');
+  const time=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  const d=ce('div'); d.className='msg own';
+  d.innerHTML=`<div class="msg-hdr"><span class="msg-user">Du</span><span class="msg-time">${time}</span></div>`+
+    `<div class="msg-txt">${esc(text)}</div>`;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+  try {
+    await api(`/api/dm/${curDmUserId}`,'POST',{text});
+  } catch(e) { balloon('⚠️ DM Fehler',e.message); inp.value=text; d.remove(); }
+}
+function onIncomingDm(m) {
+  if (m.fromId === me.id) return; // Skip own echo (we already appended in sendDm)
+  if (curDmUserId===m.fromId) {
+    // Active DM — append incoming message
+    const box=document.getElementById('messages-box');
+    const time=new Date(m.created_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    const d=ce('div'); d.className='msg';
+    let dmHtml=`<div class="msg-hdr"><span class="msg-user">${esc(m.fromUsername)}</span><span class="msg-time">${time}</span></div>`;
+    if (m.image_url) {
+      const isGif=m.image_url.includes('giphy.com')||m.image_url.toLowerCase().endsWith('.gif');
+      dmHtml+=isGif
+        ?`<div class="msg-gif"><img src="${esc(m.image_url)}" alt="GIF" onclick="openLightbox('${esc(m.image_url)}')"></div>`
+        :`<div class="msg-img"><img src="${esc(m.image_url)}" alt="Foto" loading="lazy" onclick="openLightbox('${esc(m.image_url)}')"></div>`;
+      if (m.text) dmHtml+=`<div class="msg-caption">💬 ${esc(m.text)}</div>`;
+    } else { dmHtml+=`<div class="msg-txt">${esc(m.text)}</div>`; }
+    d.innerHTML=dmHtml;
+    box.appendChild(d); box.scrollTop=box.scrollHeight;
+  } else {
+    // Not viewing this DM — show notif bar + badge
+    const u=dmUsers.find(x=>x.id===m.fromId);
+    if (u) { u.unread=(u.unread||0)+1; if(curSidebarTab==='dms') renderDmUserList(dmUsers); }
+    updateDmTabBadge();
+    const notifText=m.image_url?'🖼️ Bild':(m.text.length>50?m.text.slice(0,48)+'…':m.text);
+    showNotifBar('✉️', `DM von ${m.fromUsername}: ${notifText}`,
+      { type:'dm', id:m.fromId, username:m.fromUsername });
+    // Add unread dot to DM row
+    const dmRow = document.querySelector(`.dm-row[data-uid="${m.fromId}"]`);
+    if (dmRow && !dmRow.querySelector('.unread-dot')) {
+      const dot=ce('span'); dot.className='unread-dot';
+      dot.style.cssText='display:inline-block;width:8px;height:8px;border-radius:50%;background:#cc0000;margin-left:5px;flex-shrink:0';
+      dmRow.appendChild(dot);
+    }
+  }
+}
+async function loadDmUnread() {
+  try {
+    const r=await api('/api/dm/unread/count');
+    updateDmTabBadge(r.total);
+  } catch {}
+}
+function updateDmTabBadge(count) {
+  const tab=document.getElementById('sidebar-tab-dms'); if (!tab) return;
+  if (count===undefined) count = dmUsers.reduce((a,u)=>a+(u.unread||0),0);
+  tab.textContent = count>0 ? `✉️ DMs (${count})` : '✉️ DMs';
+  tab.style.color = count>0 ? '#cc0000' : '';
+}
+
+// ── Members & Kick ──────────────────────────────────────────────────────────
+async function showMembersWindow() {
+  if (!curGroupId) return;
+  const g=allGroups.find(x=>x.id===curGroupId); if (!g) return;
+  setText('members-win-title', `👥 Mitglieder — ${g.name}`);
+  showEl('members-window'); bringToFront('members-window');
+  await loadMembers();
+}
+async function loadMembers() {
+  const el=document.getElementById('members-list'); if (!el) return;
+  el.innerHTML='<div class="sys-msg" style="padding:10px">Lade…</div>';
+  try {
+    allMembers = await api(`/api/groups/${curGroupId}/members`);
+    renderMembers();
+  } catch(e) { el.innerHTML=`<div class="sys-msg">⚠️ ${esc(e.message)}</div>`; }
+}
+function renderMembers() {
+  const el=document.getElementById('members-list'); if (!el) return;
+  const g=allGroups.find(x=>x.id===curGroupId);
+  const isOwner=g&&g.owner_id===me.id;
+  el.innerHTML='';
+  allMembers.forEach(u => {
+    const row=ce('div'); row.className='member-row';
+    const online=onlineUsers.has(u.id);
+    const ownerBadge=u.is_owner?'<span style="font-size:10px;color:#886600;font-weight:bold">👑 Besitzer</span>':'';
+    const onlineDot=online?'<span class="online-dot"></span>':'<span class="offline-dot"></span>';
+    const canKick = isOwner || (g && g.owner_id === me.id);
+    const kickBtn=(canKick&&!u.is_owner&&u.id!==me.id)
+      ?`<button class="xp-btn" onclick="kickMember(${u.id},'${esc(u.username)}')" 
+          style="min-width:0;padding:2px 6px;height:20px;font-size:10px;background:linear-gradient(#f8d8d0,#cc8888);margin-left:4px"
+          title="Aus Gruppe entfernen">🥾</button>`:'';
+    const adminBtn = (isOwner && !u.is_owner && u.id !== me.id)
+      ? (u.is_admin
+          ? `<button class="xp-btn" onclick="toggleGroupAdmin(${u.id},'${esc(u.username)}',false)"
+              style="min-width:0;padding:2px 5px;height:20px;font-size:10px;background:linear-gradient(#f8ead0,#e8c840)" title="Admin entziehen">⭐</button>`
+          : `<button class="xp-btn" onclick="toggleGroupAdmin(${u.id},'${esc(u.username)}',true)"
+              style="min-width:0;padding:2px 5px;height:20px;font-size:10px" title="Zum Admin ernennen">☆</button>`)
+      : '';
+    const dmBtn=u.id!==me.id
+      ?`<button class="xp-btn" onclick="openDmFromMember(${u.id},'${esc(u.username)}')"
+          style="min-width:0;padding:2px 6px;height:20px;font-size:10px" title="DM schreiben">✉️</button>`:'';
+    row.innerHTML=
+      `${onlineDot}`+
+      `<span style="font-size:14px">👤</span>`+
+      `<div style="flex:1;min-width:0">`+
+        `<div style="font-weight:bold;font-size:11px">${esc(u.username)} ${ownerBadge}${u.is_admin&&!u.is_owner?'<span style="font-size:9px;color:#886600;font-weight:bold"> ⭐Admin</span>':''}</div>`+
+        `<div style="font-size:9px;color:#888">Beigetreten: ${new Date(u.joined_at).toLocaleDateString('de-DE')}</div>`+
+      `</div>`+
+      dmBtn+adminBtn+kickBtn+
+      (u.id!==me.id?`<button class="xp-btn" onclick="inviteToGame(${u.id},'${esc(u.username)}')" style="min-width:0;padding:2px 5px;height:20px;font-size:10px" title="Spiel einladen">🎮</button>`:'');
+    el.appendChild(row);
+  });
+}
+async function toggleGroupAdmin(uid, username, makeAdmin) {
+  try {
+    if (makeAdmin) {
+      await api(`/api/groups/${curGroupId}/admins/${uid}`, 'POST');
+      balloon('⭐ Admin ernannt', `${username} ist jetzt Gruppen-Admin.`);
+    } else {
+      await api(`/api/groups/${curGroupId}/admins/${uid}`, 'DELETE');
+      balloon('☆ Admin entfernt', `${username} ist kein Admin mehr.`);
+    }
+    await loadMembers();
+    renderMembers();
+  } catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+async function kickMember(uid, username) {
+  if (!confirm(`${username} aus der Gruppe entfernen?`)) return;
+  try {
+    await api(`/api/groups/${curGroupId}/members/${uid}`,'DELETE');
+    balloon('🥾 Gekickt',`${username} wurde aus der Gruppe entfernt.`);
+    allMembers = allMembers.filter(m=>m.id!==uid);
+    renderMembers();
+    // Update member count in sidebar
+    const g=allGroups.find(x=>x.id===curGroupId);
+    if (g) { g.member_count--; setText('sb-members',`👥 ${g.member_count}`); }
+  } catch(e) { balloon('⚠️ Fehler',e.message); }
+}
+function openDmFromMember(uid, username) {
+  closeWin('members-window');
+  sidebarTab('dms');
+  openDmConvo(uid, username);
+}
+
+// ── Notification Bar ───────────────────────────────────────────────────────
+function showNotifBar(icon, text, target) {
+  clearTimeout(notifBarTimer);
+  notifBarTarget = target;
+  document.getElementById('notif-bar-icon').textContent = icon;
+  document.getElementById('notif-bar-text').textContent = text;
+  document.getElementById('notif-bar').classList.add('show');
+  notifBarTimer = setTimeout(hideNotifBar, 6000);
+}
+function hideNotifBar() {
+  document.getElementById('notif-bar').classList.remove('show');
+  notifBarTarget = null;
+}
+function notifBarClick() {
+  if (!notifBarTarget) return;
+  hideNotifBar();
+  if (notifBarTarget.type === 'dm') {
+    sidebarTab('dms');
+    openDmConvo(notifBarTarget.id, notifBarTarget.username);
+  } else if (notifBarTarget.type === 'group') {
+    selectGroup(notifBarTarget.id);
+  }
+}
+
+// ── Reply ──────────────────────────────────────────────────────────────────
+function replyClick(btn) {
+  const msgEl = btn.closest('.msg');
+  const id    = parseInt(btn.dataset.id);
+  const user  = btn.dataset.user;
+  // Get text from the msg-txt element of this message
+  const txtEl = msgEl.querySelector('.msg-txt');
+  const text  = txtEl ? txtEl.textContent : '…';
+  startReply(id, user, text);
+}
+function startReply(msgId, username, text) {
+  replyTo = { id: msgId, username, text };
+  const bar = document.getElementById('reply-bar');
+  bar.classList.add('show');
+  const prev = document.getElementById('reply-preview-text');
+  prev.innerHTML = `<strong>${esc(username)}:</strong> ${esc(text.length>80?text.slice(0,78)+'…':text)}`;
+  document.getElementById('msg-input').focus();
+}
+function cancelReply() {
+  replyTo = null;
+  document.getElementById('reply-bar').classList.remove('show');
+}
+
+// ── Reactions ──────────────────────────────────────────────────────────────
+function onReactionUpdate(m) {
+  const msgEl = document.querySelector(`.msg[data-id="${m.messageId}"]`);
+  if (!msgEl) return;
+  const bar = msgEl.querySelector('.reactions-bar') || (() => {
+    const b=ce('div'); b.className='reactions-bar'; msgEl.appendChild(b); return b;
+  })();
+  renderReactionBar(bar, m.reactions, m.messageId);
+}
+
+function renderReactionBar(bar, reactions, msgId) {
+  bar.innerHTML='';
+  // Group by emoji
+  const groups = {};
+  reactions.forEach(r => {
+    if (!groups[r.emoji]) groups[r.emoji]={ count:0, mine:false };
+    groups[r.emoji].count++;
+    if (r.user_id===me.id) groups[r.emoji].mine=true;
+  });
+  Object.entries(groups).forEach(([emoji, g]) => {
+    const chip=ce('div'); chip.className='reaction-chip'+(g.mine?' mine':'');
+    chip.innerHTML=`${emoji}<span class="rc">${g.count}</span>`;
+    chip.title=g.mine?'Reaktion entfernen':'Reagieren';
+    chip.onclick=()=>toggleReaction(msgId, emoji);
+    bar.appendChild(chip);
+  });
+}
+
+async function toggleReaction(msgId, emoji) {
+  try { await api(`/api/messages/${msgId}/react`,'POST',{emoji}); }
+  catch(e) { balloon('⚠️ Fehler',e.message); }
+}
+
+function showEmojiPicker(msgId, btnEl) {
+  // Remove any existing picker
+  document.querySelectorAll('.emoji-picker').forEach(e=>e.remove());
+  const picker=ce('div'); picker.className='emoji-picker';
+  QUICK_EMOJIS.forEach(em => {
+    const btn=ce('div'); btn.className='emoji-opt'; btn.textContent=em;
+    btn.onclick=()=>{ toggleReaction(msgId,em); picker.remove(); };
+    picker.appendChild(btn);
+  });
+  btnEl.parentElement.style.position='relative';
+  btnEl.parentElement.appendChild(picker);
+  // Close on outside click
+  setTimeout(()=>{
+    const close=(e)=>{ if(!picker.contains(e.target)){picker.remove();document.removeEventListener('click',close);} };
+    document.addEventListener('click',close);
+  },10);
+}
+
+// ── Home Screen ────────────────────────────────────────────────────────────
+function toggleHomeScreen() {
+  homeScreenOpen = !homeScreenOpen;
+  const hs = document.getElementById('home-screen');
+  if (homeScreenOpen) {
+    hs.style.display = 'flex';
+    loadHomeStats();
+  } else {
+    hs.style.display = 'none';
+  }
+}
+async function loadHomeStats() {
+  try {
+    const d = await api('/api/stats');
+    document.getElementById('hs-users').textContent = d.users;
+    document.getElementById('hs-groups').textContent = d.groups;
+    document.getElementById('hs-msgs').textContent = d.messages.toLocaleString('de-CH');
+    const top = document.getElementById('home-top-users');
+    top.innerHTML = d.topUsers.map((u,i) => {
+      const av = u.avatar_url
+        ? `<img class="msg-avatar" src="${esc(u.avatar_url)}" style="width:22px;height:22px">`
+        : `<div class="msg-avatar-placeholder" style="width:22px;height:22px;font-size:11px">${esc(u.username).charAt(0).toUpperCase()}</div>`;
+      return `<div class="top-user-row">${av}<span>${['🥇','🥈','🥉','4.','5.'][i]}</span><span style="flex:1;font-weight:bold">${esc(u.username)}</span><span style="color:#888">${u.msg_count} Msg</span></div>`;
+    }).join('');
+    if (!d.topUsers.length) top.innerHTML = '<div style="color:#888;font-size:11px;padding:8px">Noch keine Aktivität</div>';
+  } catch {}
+}
+
+// ── Profile ────────────────────────────────────────────────────────────────
+async function loadMyAvatar() {
+  try {
+    const p = await api('/api/profile');
+    me.avatarUrl = p.avatar_url;
+    updateSidebarAvatar();
+  } catch {}
+}
+function updateSidebarAvatar() {
+  const el = document.getElementById('sb-user');
+  if (!el) return;
+  // Update shown username in case it changed
+  el.textContent = `🎖️ ${me.username}`;
+}
+async function showProfileWindow() {
+  showEl('profile-window'); bringToFront('profile-window');
+  try {
+    const p = await api('/api/profile');
+    me.avatarUrl = p.avatar_url;
+    document.getElementById('profile-username-display').textContent = p.username;
+    document.getElementById('profile-joined').textContent = 'Dabei seit: ' + new Date(p.created_at).toLocaleDateString('de-DE');
+    const img = document.getElementById('profile-avatar-img');
+    const ph  = document.getElementById('profile-avatar-placeholder');
+    if (p.avatar_url) {
+      img.src = p.avatar_url; img.style.display=''; ph.style.display='none';
+    } else {
+      img.style.display='none'; ph.style.display='';
+      ph.textContent = p.username.charAt(0).toUpperCase();
+    }
+    document.getElementById('profile-new-username').value = '';
+    document.getElementById('profile-new-pw').value = '';
+    setErr('profile-error','');
+  } catch(e) { setErr('profile-error', e.message); }
+}
+async function uploadAvatar(input) {
+  const file = input.files[0]; if (!file) return;
+  if (file.size > 2*1024*1024) return balloon('⚠️ Zu gross', 'Max. 2 MB');
+  const fd = new FormData(); fd.append('avatar', file);
+  try {
+    const r = await fetch('/api/profile/avatar', { method:'POST', headers:{'Authorization':`Bearer ${token}`}, body:fd });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error);
+    me.avatarUrl = d.avatarUrl;
+    const img = document.getElementById('profile-avatar-img');
+    const ph  = document.getElementById('profile-avatar-placeholder');
+    img.src = d.avatarUrl; img.style.display=''; ph.style.display='none';
+    balloon('✅ Avatar gesetzt', 'Profilbild aktualisiert!');
+  } catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+async function removeAvatar() {
+  try {
+    await api('/api/profile','PATCH',{ avatarUrl: '' });
+    me.avatarUrl = null;
+    document.getElementById('profile-avatar-img').style.display='none';
+    const ph = document.getElementById('profile-avatar-placeholder');
+    ph.style.display=''; ph.textContent = me.username.charAt(0).toUpperCase();
+    balloon('✅ Avatar entfernt', '');
+  } catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+async function saveProfile() {
+  const username = document.getElementById('profile-new-username').value.trim();
+  const password = document.getElementById('profile-new-pw').value;
+  setErr('profile-error','');
+  if (!username && !password) return setErr('profile-error','Nichts zu ändern');
+  try {
+    const body = {};
+    if (username) body.username = username;
+    if (password) body.password = password;
+    const d = await api('/api/profile','PATCH', body);
+    if (username) {
+      me.username = d.username;
+      setText('sb-user', `🎖️ ${d.username}`);
+      document.getElementById('profile-username-display').textContent = d.username;
+      document.getElementById('profile-new-username').value = '';
+      // Update JWT — need to re-login for new token; just reload
+    }
+    document.getElementById('profile-new-pw').value = '';
+    balloon('✅ Profil gespeichert', username ? `Username: ${d.username}` : 'Passwort geändert');
+    if (username) { setTimeout(()=>{ balloon('ℹ️ Neu anmelden', 'Bitte neu einloggen für Username-Aktualisierung.'); doLogout(); },1500); }
+  } catch(e) { setErr('profile-error', e.message); }
+}
+
+// ── Mini Games ─────────────────────────────────────────────────────────────
+const MAGIC8 = ['Ja, definitiv!','Sicher!','Ohne Zweifel!','Ja!','Wahrscheinlich schon.','Eher ja.','Schwer zu sagen.','Frag nochmal.','Lieber nicht.','Sehr zweifelhaft.','Nein.','Definitiv nicht!','💀 Auf keinen Fall.'];
+const SSP_EMOJIS = { stein:'🪨', papier:'📄', schere:'✂️' };
+const SSP_WINS = { stein:'schere', papier:'stein', schere:'papier' };
+
+function checkMiniGame(text) {
+  const t = text.trim().toLowerCase();
+  if (t.startsWith('/würfeln') || t.startsWith('/wuerfeln')) {
+    const parts = t.split(/\s+/);
+    const sides = parseInt(parts[1]) || 6;
+    const n = Math.min(Math.max(sides, 2), 1000);
+    const roll = Math.floor(Math.random()*n)+1;
+    return `🎲 Würfel W${n}: **${roll}** (1–${n})`;
+  }
+  if (t === '/münze' || t === '/munze') {
+    return Math.random()<.5 ? '🪙 Kopf!' : '🪙 Zahl!';
+  }
+  if (t.startsWith('/8ball')) {
+    const q = text.trim().slice(6).trim();
+    const ans = MAGIC8[Math.floor(Math.random()*MAGIC8.length)];
+    return `🎱 ${q ? `"${q}" →` : ''} ${ans}`;
+  }
+  if (t.startsWith('/ssp')) {
+    const parts = t.split(/\s+/);
+    const choices = ['stein','papier','schere'];
+    const player = choices.find(c => parts[1]===c);
+    if (!player) return '✂️ Syntax: /ssp [stein|papier|schere]';
+    const bot = choices[Math.floor(Math.random()*3)];
+    const pw = SSP_WINS[player]===bot ? 'Du gewinnst! 🏆' : SSP_WINS[bot]===player ? 'Bot gewinnt! 🤖' : 'Unentschieden! 🤝';
+    return `${SSP_EMOJIS[player]} vs ${SSP_EMOJIS[bot]} — ${pw}`;
+  }
+  return null;
+}
+
+// ── Feature Requests ───────────────────────────────────────────────────────
+const STATUS_LABELS = { open:'Offen', planned:'Geplant', done:'Erledigt', rejected:'Abgelehnt' };
+const STATUS_CSS    = { open:'fr-s-open', planned:'fr-s-planned', done:'fr-s-done', rejected:'fr-s-rejected' };
+
+function showFeaturesWindow() {
+  if (isMobile()) { openSheet('features-window'); }
+  else            { showEl('features-window'); bringToFront('features-window'); }
+  loadFeatures();
+}
+function frTab(tab) {
+  ['list','submit'].forEach(t => {
+    document.getElementById(`fr-tab-${t}`).classList.toggle('active', t===tab);
+    document.getElementById(`fr-panel-${t}`).style.display = t===tab ? (t==='list'?'flex':'') : 'none';
+  });
+  if (tab==='submit') document.getElementById('fr-title').focus();
+  if (tab==='list')   loadFeatures();
+}
+async function loadFeatures() {
+  const el=document.getElementById('fr-list'); if (!el) return;
+  el.innerHTML='<div class="sys-msg" style="padding:12px">Lade…</div>';
+  try {
+    const rows=await api('/api/features');
+    if (!rows.length) { el.innerHTML='<div class="sys-msg" style="padding:20px">Noch keine Feature Requests 💡<br>Sei der Erste!</div>'; return; }
+    el.innerHTML='';
+    rows.forEach(fr => {
+      const row=ce('div'); row.className='fr-row';
+      const isAdmin=me&&me.id===1;
+      const isAdminUser = serverConfig.isAdmin;
+      const statusEl = isAdmin
+        ? `<select onchange="updateFrStatus(${fr.id},this.value)" onclick="event.stopPropagation()"
+             style="font-size:9px;height:20px;border:1px solid #a0a0a0;background:#ece9d8;padding:0 2px">
+             ${['open','planned','done','rejected'].map(v=>`<option value="${v}" ${fr.status===v?'selected':''}>${STATUS_LABELS[v]}</option>`).join('')}
+           </select>`
+        : `<span class="fr-status ${STATUS_CSS[fr.status]||'fr-s-open'}">${STATUS_LABELS[fr.status]||fr.status}</span>`;
+      const deleteBtn = isAdminUser
+        ? `<button onclick="deleteFr(${fr.id})" title="Löschen" style="background:none;border:none;cursor:pointer;font-size:12px;color:#cc0000;padding:0 3px;flex-shrink:0">🗑️</button>`
+        : '';
+      const hasDesc = !!fr.description;
+      row.innerHTML=
+        `<div style="flex:1;min-width:0">`+
+          `<div class="fr-title" style="cursor:${hasDesc?'pointer':'default'}" onclick="${hasDesc?`toggleFrDesc(${fr.id})`:''}">`+
+            `${esc(fr.title)} ${hasDesc?'<span style="font-size:9px;color:#888">(▾)</span>':''}`+
+          `</div>`+
+          (fr.description?`<div class="fr-desc" id="fr-desc-${fr.id}" style="display:none;white-space:pre-wrap;max-height:120px;overflow-y:auto;font-size:10px;color:#555;margin-top:3px;padding:4px 6px;background:#f8f8f8;border-left:2px solid #316ac5">${esc(fr.description)}</div>`:'')+
+        `</div>`+
+        `<div class="fr-author">@${esc(fr.username)}</div>`+
+        `<div style="width:70px;display:flex;align-items:center;justify-content:center">${statusEl}</div>`+
+        `<button class="vote-btn${fr.voted?' voted':''}" id="vote-${fr.id}" onclick="toggleVote(${fr.id})" title="${fr.voted?'Zurückziehen':'Upvoten'}">▲ <span id="vc-${fr.id}">${fr.votes}</span></button>`+
+        deleteBtn;
+      el.appendChild(row);
+    });
+  } catch(e) { el.innerHTML=`<div class="sys-msg">⚠️ ${esc(e.message)}</div>`; }
+}
+async function toggleVote(id) {
+  try {
+    const r=await api(`/api/features/${id}/vote`,'POST');
+    document.getElementById(`vote-${id}`)?.classList.toggle('voted',r.voted);
+    const cnt=document.getElementById(`vc-${id}`);
+    if (cnt) cnt.textContent=parseInt(cnt.textContent)+(r.voted?1:-1);
+  } catch(e) { balloon('⚠️ Fehler',e.message); }
+}
+function toggleFrDesc(id) {
+  const el = document.getElementById(`fr-desc-${id}`);
+  if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+async function deleteFr(id) {
+  if (!confirm('Feature Request wirklich löschen?')) return;
+  try {
+    await api(`/api/features/${id}`, 'DELETE');
+    loadFeatures();
+    balloon('🗑️ Gelöscht', 'Feature Request wurde gelöscht.');
+  } catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+async function updateFrStatus(id, status) {
+  try { await api(`/api/features/${id}/status`,'PATCH',{status}); balloon('✅ Status aktualisiert',STATUS_LABELS[status]); }
+  catch(e) { balloon('⚠️ Fehler',e.message); }
+}
+async function submitFeature() {
+  const title=val('fr-title').trim(), desc=document.getElementById('fr-desc').value.trim();
+  setErr('fr-error','');
+  if (!title||title.length<5) return setErr('fr-error','Titel zu kurz (min. 5 Zeichen)');
+  try {
+    await api('/api/features','POST',{title,description:desc});
+    document.getElementById('fr-title').value=''; document.getElementById('fr-desc').value='';
+    frTab('list'); balloon('💡 Request eingereicht!',`"${title}" wurde eingereicht.`);
+  } catch(e) { setErr('fr-error',e.message); }
+}
+
+// ── Push Notifications ─────────────────────────────────────────────────────
+async function initPush() {
+  if (!('serviceWorker' in navigator)||!('PushManager' in window)) return;
+  try {
+    const reg=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none',scope:'/'});
+    await reg.update();
+    await navigator.serviceWorker.ready;
+    const existing=await reg.pushManager.getSubscription();
+    if (existing) {
+      try { await api('/api/push/subscribe','POST',existing.toJSON()); pushSub=existing; pushOn=true; updatePushBtn(); }
+      catch { pushSub=null; pushOn=false; updatePushBtn(); }
+    }
+  } catch(e) { console.warn('SW:',e.message); }
+}
+async function togglePush() {
+  if (!('serviceWorker' in navigator)||!('PushManager' in window)) { balloon('⚠️ Nicht unterstützt','Dein Browser unterstützt kein Push.\nVersuche Chrome oder Edge.'); return; }
+  if (location.protocol!=='https:'&&location.hostname!=='localhost') { balloon('⚠️ HTTPS erforderlich','Push braucht HTTPS.'); return; }
+  pushOn ? await disablePush() : await enablePush();
+}
+async function enablePush() {
+  try {
+    const perm = Notification.permission==='granted' ? 'granted' : await Notification.requestPermission();
+    if (perm==='denied') { balloon('🔕 Blockiert','Benachrichtigungen sind blockiert.\nBitte in Browser-Einstellungen erlauben.'); return; }
+    if (perm!=='granted') return;
+    const reg  = await navigator.serviceWorker.ready;
+    const cfg  = serverConfig.vapidPublicKey ? serverConfig : await api('/api/push/vapid-key');
+    const pKey = cfg.vapidPublicKey || cfg.publicKey;
+    if (!pKey) throw new Error('Kein VAPID Key — VAPID_PUBLIC in .env setzen und Container neu starten.');
+    const old  = await reg.pushManager.getSubscription();
+    if (old) await old.unsubscribe();
+    const sub  = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:urlB64ToUint8(pKey)});
+    await api('/api/push/subscribe','POST',sub.toJSON());
+    pushSub=sub; pushOn=true; updatePushBtn();
+    balloon('🔔 Push aktiv!','Du erhältst Benachrichtigungen wenn du offline bist.');
+  } catch(e) {
+    console.error(e);
+    if (e.name==='NotAllowedError') balloon('🔕 Blockiert','Benachrichtigungen vom Browser blockiert.');
+    else balloon('⚠️ Push Fehler',e.message);
+  }
+}
+async function disablePush() {
+  try {
+    if (pushSub) { await api('/api/push/subscribe','DELETE',{endpoint:pushSub.endpoint}).catch(()=>{}); await pushSub.unsubscribe(); pushSub=null; }
+    pushOn=false; updatePushBtn(); balloon('🔕 Push deaktiviert','Keine Benachrichtigungen mehr.');
+  } catch(e) { balloon('⚠️ Fehler',e.message); }
+}
+function updatePushBtn() {
+  const btn=document.getElementById('push-btn'); if (!btn) return;
+  if (!('PushManager' in window)) { btn.style.opacity='0.4'; btn.title='Nicht unterstützt'; return; }
+  btn.textContent = pushOn ? '🔔 Push an' : '🔕 Push';
+  btn.style.color  = pushOn ? '#aaff88' : '';
+  btn.title        = pushOn ? 'Push deaktivieren' : 'Push-Benachrichtigungen aktivieren';
+}
+function urlB64ToUint8(b64) {
+  const pad=b64+'='.repeat((4-b64.length%4)%4);
+  const raw=atob(pad.replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+}
+
+// ── Lightbox ───────────────────────────────────────────────────────────────
+function openLightbox(src) { document.getElementById('lightbox-img').src=src; document.getElementById('lightbox').style.display='flex'; }
+function closeLightbox()   { document.getElementById('lightbox').style.display='none'; }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') { closeLightbox(); closeGifPicker(); } });
+
+// ── All Groups ──────────────────────────────────────────────────────────────
+function showAllGroupsWindow() {
+  if (isMobile()) { openSheet('all-groups-window'); } else { showEl('all-groups-window'); showEl('tb-groups'); bringToFront('all-groups-window'); }
+  renderAllGroups();
+}
+function renderAllGroups() {
+  const query=(val('groups-search')||'').toLowerCase();
+  const el=document.getElementById('all-groups-list'); el.innerHTML='';
+  const filtered=allGroups.filter(g=>!query||g.name.toLowerCase().includes(query)||(g.description||'').toLowerCase().includes(query));
+  if (!filtered.length) { el.innerHTML='<div class="sys-msg" style="padding:16px">Keine Gruppen gefunden.</div>'; return; }
+  filtered.forEach(g => {
+    const isMine=g.owner_id===me.id, row=ce('div'); row.className='xp-lv-row';
+    let btn='';
+    if (g.is_member)       btn=`<button class="xp-btn" onclick="selectGroup(${g.id});closeWin('all-groups-window')" style="min-width:0;padding:2px 8px;height:20px;font-size:10px">▶ Öffnen</button>`;
+    else if(g.has_request) btn=`<button class="xp-btn" disabled style="min-width:0;padding:2px 8px;height:20px;font-size:10px;opacity:.6">⏳</button>`;
+    else if(!isMine)       btn=`<button class="xp-btn" onclick="requestJoin(${g.id})" style="min-width:0;padding:2px 8px;height:20px;font-size:10px">📩 Beitreten</button>`;
+    else                   btn=`<span style="font-size:10px;color:#888">Eigentümer</span>`;
+    row.innerHTML=`<span style="font-size:15px;flex-shrink:0">${isMine?'👑':'💬'}</span>`+
+      `<div style="flex:2;min-width:0"><div style="font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.name)}</div><div style="color:#888;font-size:10px">@${esc(g.owner_name)}</div></div>`+
+      `<div style="flex:1;min-width:0;color:#666;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.description||'')}</div>`+
+      `<div style="width:65px;text-align:center;font-size:10px">👥 ${g.member_count}</div>`+
+      `<div style="width:95px;text-align:center">${btn}</div>`;
+    el.appendChild(row);
+  });
+}
+function filterGroups() { renderAllGroups(); }
+async function requestJoin(id) {
+  const g=allGroups.find(x=>x.id===id);
+  try { await api(`/api/groups/${id}/request`,'POST'); balloon('📬 Anfrage gesendet',`Anfrage für "${esc(g?.name||'')}" gesendet!`); await loadGroups(); renderAllGroups(); }
+  catch(e) { balloon('❌ Fehler',e.message); }
+}
+
+// ── Create Group ────────────────────────────────────────────────────────────
+function showCreateGroupDialog() { showEl('create-group-overlay'); document.getElementById('new-group-name').focus(); }
+async function doCreateGroup() {
+  const name=val('new-group-name').trim(), desc=val('new-group-desc').trim();
+  setErr('create-group-error','');
+  if (!name) return setErr('create-group-error','Name ist erforderlich');
+  try {
+    await api('/api/groups','POST',{name,description:desc});
+    hideEl('create-group-overlay'); document.getElementById('new-group-name').value=''; document.getElementById('new-group-desc').value='';
+    await loadGroups(); balloon('✅ Gruppe erstellt',`"${esc(name)}" erstellt!`);
+  } catch(e) { setErr('create-group-error',e.message); }
+}
+
+// ── Requests ────────────────────────────────────────────────────────────────
+async function showRequestsWindow() {
+  if (isMobile()) { openSheet('requests-window'); } else { showEl('requests-window'); showEl('tb-reqs'); bringToFront('requests-window'); }
+  const el=document.getElementById('requests-list');
+  el.innerHTML='<div class="sys-msg" style="padding:12px">Lade…</div>';
+  const owned=allGroups.filter(g=>g.owner_id===me.id&&reqCounts[g.id]);
+  if (!owned.length) { el.innerHTML='<div class="sys-msg" style="padding:20px">✅ Keine ausstehenden Anfragen</div>'; return; }
+  el.innerHTML='';
+  for (const g of owned) {
+    try {
+      const reqs=await api(`/api/groups/${g.id}/requests`); if(!reqs.length) continue;
+      const hdr=ce('div'); hdr.className='pane-hdr'; hdr.style.padding='4px 10px'; hdr.textContent=`👑 ${g.name}`; el.appendChild(hdr);
+      reqs.forEach(r => {
+        const row=ce('div'); row.className='xp-lv-row'; row.id=`req-${g.id}-${r.user_id}`;
+        row.innerHTML=`<span style="font-size:16px">👤</span><div style="flex:1"><strong>${esc(r.username)}</strong><br><span style="color:#888;font-size:10px">${new Date(r.created_at).toLocaleString('de-DE')}</span></div>`+
+          `<button class="xp-btn" onclick="handleReq(${g.id},${r.user_id},'accept')" style="min-width:0;padding:2px 8px;height:20px;font-size:10px;background:linear-gradient(#d8f8d0,#88cc88)">✓</button>`+
+          `<button class="xp-btn" onclick="handleReq(${g.id},${r.user_id},'reject')" style="min-width:0;padding:2px 8px;height:20px;font-size:10px;background:linear-gradient(#f8d8d0,#cc8888);margin-left:4px">✗</button>`;
+        el.appendChild(row);
+      });
+    } catch {}
+  }
+}
+async function handleReq(gid, uid, action) {
+  try {
+    await api(`/api/groups/${gid}/requests/${uid}/${action}`,'POST');
+    const row=document.getElementById(`req-${gid}-${uid}`);
+    if (row) row.innerHTML=`<div style="padding:6px;color:${action==='accept'?'#007700':'#cc0000'};font-style:italic">${action==='accept'?'✓ Angenommen':'✗ Abgelehnt'}</div>`;
+    await loadGroups(); setTimeout(()=>showRequestsWindow(),600);
+  } catch(e) { balloon('❌ Fehler',e.message); }
+}
+
+// ── Window management ──────────────────────────────────────────────────────
+function bringToFront(id) { topZ+=2; const el=document.getElementById(id); if(el) el.style.zIndex=topZ; }
+function closeWin(id) {
+  hideEl(id);
+  const m={'all-groups-window':'tb-groups','requests-window':'tb-reqs'};
+  if(m[id]) hideEl(m[id]);
+  if (isMobile()) document.getElementById('sheet-backdrop').style.display='none';
+}
+function toggleWin(id) { const el=document.getElementById(id); if(!el) return; el.style.display==='none'?showEl(id)&&bringToFront(id):hideEl(id); }
+function isVisible(id) { const el=document.getElementById(id); return el&&el.style.display!=='none'; }
+function showMines() { openMines(); }
+// Start Menu CSS injected once
+(function() {
+  const st = document.createElement('style');
+  st.textContent = '.sm-item{padding:6px 12px;cursor:pointer;font-size:11px;white-space:nowrap}.sm-item:hover{background:#316ac5;color:#fff}';
+  document.head.appendChild(st);
+})();
+function showAbout() { balloon('🎖️ NEF-Chat v2.4','Neuer Extra Funktioneller Chat\nnef = nicht erfüllt im Militär 😄\nGiphy GIFs • Push Notifications • Feature Requests'); }
+function toggleStartMenu() {
+  // Show start menu
+  const existing = document.getElementById('start-menu-popup');
+  if (existing) { existing.remove(); return; }
+  const menu = ce('div'); menu.id = 'start-menu-popup';
+  const isM=window.innerWidth<=640; menu.style.cssText=`position:fixed;${isM?'bottom:0;left:0;right:0;border-radius:12px 12px 0 0;':'bottom:34px;left:4px;min-width:180px;'}background:#ece9d8;border:2px solid #0a246a;z-index:800;box-shadow:3px 3px 8px rgba(0,0,0,.4)`;
+  menu.innerHTML=`
+    <div style="background:linear-gradient(180deg,#0a246a,#316ac5);color:#fff;padding:8px 10px;font-weight:bold;font-size:12px">🎖️ ${esc(me?me.username:'NEF-Chat')}</div>
+    <div class="sm-item" onclick="closeStartMenu();openShipsSolo()">🚢 Schiffe versenken</div>
+    <div class="sm-item" onclick="closeStartMenu();open2048()">🔢 2048</div>
+    <div class="sm-item" onclick="closeStartMenu();openMines()">💣 Minesweeper</div>
+    <div class="sm-item" onclick="closeStartMenu();startSoloTTT()">⭕ Tic Tac Toe (Solo)</div>
+    <div class="sm-item" onclick="closeStartMenu();startSoloHangman()">🪢 Hangman (Solo)</div>
+    <hr style="margin:2px 0;border-color:#a0a0a0">
+    <div class="sm-item" onclick="closeStartMenu();showAbout()">❓ Info</div>
+    <div class="sm-item" onclick="closeStartMenu();doLogout()">🚪 Abmelden</div>
+  `;
+  document.body.appendChild(menu);
+  setTimeout(() => document.addEventListener('click', closeStartMenu, {once:true}), 10);
+}
+function minimizeMain() {
+  const w = document.getElementById('main-window');
+  if (w) w.style.display = w.style.display==='none' ? '' : 'none';
+}
+function closeStartMenu() {
+  const m = document.getElementById('start-menu-popup');
+  if (m) m.remove();
+}
+function startSoloTTT() {
+  activeGame = {
+    gameId: 'solo', gameType: 'ttt', myIdx: 0, isSolo: true,
+    players: [{ id: me.id, username: me.username }, { id: -1, username: '🤖 Bot' }],
+    state: { board: Array(9).fill(null), turn: 0 }
+  };
+  openTTT();
+}
+function startSoloHangman() {
+  const words = [
+  'KAMERADSCHAFT','STURMGEWEHR','DIENSTREGLEMENT','FELDWEIBEL','KASERNE',
+  'REKRUTENSCHULE','BAJONETT','HAUPTFELDWEIBEL','UNTEROFFIZIER','KOMPANIE',
+  'BATAILLON','REGIMENT','BRIGADE','DIVISION','KORPSKOMMANDANT',
+  'MILITAERDIENST','WAFFENPLATZ','SCHIESSTAND','FELDANZUG','KAMPFSTIEFEL',
+  'SCHUTZMASKE','RUCKSACK','SCHLAFSACK','FELDFLASCHE','KOMPASS',
+  'SANITAETER','MECHANIKER','FAHRER','FUNKER','PIONIER',
+  'INFANTERIST','GRENADIER','PANZERFAHRER','ARTILLERIST','FLIEGER',
+  'DURCHMARSCH','ANGRIFF','VERTEIDIGUNG','RUECKZUG','STELLUNG',
+  'MUNITION','HANDGRANATE','MASCHINENGEWEHR','PANZERABWEHR','FLUGABWEHR',
+  'SWITZERLAND','NEUTRALITAET','ROTES_KREUZ','HELVETIA','EIDGENOSSE'
+];
+  const word = words[Math.floor(Math.random()*words.length)];
+  activeGame = {
+    gameId: 'solo', gameType: 'hangman', myIdx: 1, isSolo: true,
+    players: [{ id: -1, username: '🤖 Bot' }, { id: me.id, username: me.username }],
+    state: { word, guessed: [], wrong: 0, maxWrong: 10, wordSetBy: 0, guesser: 1, phase: 'guess' }
+  };
+  openHangman();
+}
+
+// ── Balloon ────────────────────────────────────────────────────────────────
+let bTimeout;
+function balloon(title, text) {
+  clearTimeout(bTimeout);
+  const el=document.getElementById('balloon');
+  el.innerHTML=`<span class="b-icon">💬</span><div><div class="b-title">${esc(title)}</div><div class="b-text">${esc(text)}</div></div><span class="b-x" onclick="hideEl('balloon')">✕</span>`;
+  showEl('balloon'); bTimeout=setTimeout(()=>hideEl('balloon'),5500);
+}
+
+// ── Clock ──────────────────────────────────────────────────────────────────
+function updateClock() { setText('clock',new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); }
+
+// ── API ────────────────────────────────────────────────────────────────────
+async function api(url, method='GET', body) {
+  const h={'Content-Type':'application/json'}; if(token) h['Authorization']=`Bearer ${token}`;
+  const r=await fetch(url,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  const d=await r.json(); if(!r.ok) throw new Error(d.error||'Fehler'); return d;
+}
+
+// ── DOM helpers ────────────────────────────────────────────────────────────
+function val(id)       { return (document.getElementById(id)||{}).value||''; }
+function showEl(id)    { const e=document.getElementById(id); if(e) e.style.display=''; }
+function hideEl(id)    { const e=document.getElementById(id); if(e) e.style.display='none'; }
+function setText(id,t) { const e=document.getElementById(id); if(e) e.textContent=t; }
+function ce(tag)       { return document.createElement(tag); }
+function setErr(id,msg){ const e=document.getElementById(id); if(!e)return; e.textContent=msg; e.style.display=msg?'block':'none'; }
+function esc(s)        { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+
+
+// ══ GAMES ════════════════════════════════════════════════════════════════════
+let activeGame = null;   // { gameId, gameType, myIdx, players, state }
+// Clear any stale game state on load
+window.addEventListener('beforeunload', () => { activeGame = null; });
+let pendingInvite = null; // { gameId, fromId, fromUsername, gameType }
+let minesTimer = null, minesSeconds = 0, minesStarted = false;
+
+// ── WS game events (injected into existing WS handler) ──────────────────────
+function handleGameWS(m) {
+  if (m.type === 'game_invite') {
+    pendingInvite = { gameId: m.gameId, fromId: m.fromId, fromUsername: m.fromUsername, gameType: m.gameType };
+    const names = { ttt: 'Tic Tac Toe', hangman: 'Hangman' };
+    document.getElementById('invite-text').innerHTML = `🎮 <strong>${esc(m.fromUsername)}</strong> lädt dich zu <strong>${names[m.gameType]||m.gameType}</strong> ein!`;
+    document.getElementById('game-invite-popup').style.display = '';
+  } else if (m.type === 'game_rejected') {
+    if (_pickDialog) { _pickDialog.remove(); _pickDialog = null; }
+    balloon('🎮 Abgelehnt', `${esc(m.username)} hat die Einladung abgelehnt.`);
+  } else if (m.type === 'game_rematch_request') {
+    balloon('🔁 Rematch', `${esc(m.fromUsername)} möchte nochmal spielen! Klicke 🔁 in deinem Spielfenster.`);
+    // Re-show result button if window is open
+    const win = document.getElementById(window._lastGame?.gameType==='ttt'?'ttt-window':'hangman-window');
+    if (win && win.style.display!=='none') {
+      const statusEl = win.querySelector('#ttt-status, #hangman-status');
+      if (statusEl && !statusEl.querySelector('button')) {
+        statusEl.innerHTML += ` <button class="xp-btn" onclick="requestRematch('${m.gameId}')" style="font-size:10px;margin-left:6px">🔁 Rematch</button>`;
+      }
+    }
+  } else if (m.type === 'game_start') {
+    if (_pickDialog) { _pickDialog.remove(); _pickDialog = null; }
+    // If rematch: same gameId but new state — update and re-render
+    if (activeGame && activeGame.gameId === m.gameId) {
+      activeGame.state = m.state;
+      activeGame.players = m.players;
+      activeGame.myIdx = m.players.findIndex(p => p.id === me.id);
+      if (m.gameType === 'ttt') renderTTT(null);
+      else if (m.gameType === 'hangman') renderHangman(null);
+      else if (m.gameType === 'ships') renderShipsMP(null);
+      return;
+    }
+    const myIdx = m.players.findIndex(p => p.id === me.id);
+    activeGame = { gameId: m.gameId, gameType: m.gameType, myIdx, players: m.players, state: m.state };
+    if (m.gameType === 'ttt') openTTT();
+    else if (m.gameType === 'hangman') openHangman();
+    else if (m.gameType === 'ships') openShipsMP(m);
+  } else if (m.type === 'game_update') {
+    if (!activeGame || activeGame.gameId !== m.gameId) return;
+    activeGame.state = m.state;
+    if (m.gameType === 'ttt') renderTTT(m.result);
+    else if (m.gameType === 'hangman') renderHangman(m.result);
+    else if (m.gameType === 'ships') { activeGame.state=m.state; renderShipsMP(m.result); }
+    
+  }
+}
+
+async function inviteToGame(userId, username) {
+  // Close any existing dialog first
+  if (_pickDialog) { _pickDialog.remove(); _pickDialog = null; }
+  const type = await pickGameType(username);
+  if (!type) return;
+  try {
+    await api('/api/games/invite','POST',{ toUserId: userId, type });
+    balloon(`🎮 Einladung gesendet`, `Warte auf ${username}…`);
+  } catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+
+function pickGameType(username) {
+  if (_pickDialog) { _pickDialog.remove(); _pickDialog = null; }
+  return new Promise(resolve => {
+    const d = ce('div');
+    _pickDialog = d;
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:flex;align-items:center;justify-content:center';
+    const inner = ce('div');
+    inner.style.cssText = 'background:#ece9d8;border:2px solid #0a246a;padding:20px;border-radius:4px;text-align:center;min-width:200px';
+    inner.innerHTML = `<div style="font-weight:bold;margin-bottom:12px">Spiel wählen für @${esc(username)}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;margin-bottom:8px">
+        <button class="xp-btn def" id="_gBtnTTT" style="padding:6px 10px;text-align:center">⭕ Tic Tac Toe</button>
+        <button class="xp-btn def" id="_gBtnHM" style="padding:6px 10px;text-align:center">🪢 Hangman</button>
+        <button class="xp-btn def" id="_gBtnShips" style="padding:6px 10px;text-align:center">🚢 Schiffe</button>
+      </div>
+      <button class="xp-btn" id="_gBtnCancel" style="font-size:10px;width:100%;text-align:center">Abbrechen</button>`;
+    d.appendChild(inner);
+    document.body.appendChild(d);
+    const close = (val) => { d.remove(); _pickDialog = null; resolve(val); };
+    inner.querySelector('#_gBtnTTT').addEventListener('click', () => close('ttt'));
+    inner.querySelector('#_gBtnHM').addEventListener('click', () => close('hangman'));
+    inner.querySelector('#_gBtnShips').addEventListener('click', () => close('ships'));
+    inner.querySelector('#_gBtnCancel').addEventListener('click', () => close(null));
+    d.addEventListener('click', e => { if (e.target === d) close(null); });
+  });
+}
+
+async function respondInvite(accept) {
+  document.getElementById('game-invite-popup').style.display = 'none';
+  if (!pendingInvite) return;
+  const inv = pendingInvite;
+  pendingInvite = null;
+  if (!accept) {
+    try { await api(`/api/games/${inv.gameId}/respond`,'POST',{ accept: false }); } catch {}
+    return;
+  }
+  try {
+    const d = await api(`/api/games/${inv.gameId}/respond`,'POST',{ accept: true });
+    // Open game directly from response (don't wait for WS which might be delayed)
+    if (d.players && d.state) {
+      if (_pickDialog) { _pickDialog.remove(); _pickDialog = null; }
+      const myIdx = d.players.findIndex(p => p.id === me.id);
+      activeGame = { gameId: inv.gameId, gameType: d.gameType, myIdx, players: d.players, state: d.state };
+      if (d.gameType === 'ttt') openTTT();
+      else if (d.gameType === 'hangman') openHangman();
+      else if (d.gameType === 'ships') openShipsMP(d);
+    }
+  } catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+
+function closeGame(type) {
+  closeWin(type==='ttt'?'ttt-window':'hangman-window');
+  activeGame = null;
+}
+function resignGame(type) {
+  balloon('🏳️ Aufgegeben','Spiel beendet.'); closeGame(type);
+}
+
+async function requestRematch(gameId) {
+  const gid = gameId || window._lastGameId;
+  if (!gid) return balloon('⚠️ Fehler', 'Session abgelaufen — starte neu');
+  try {
+    await api(`/api/games/${gid}/rematch`, 'POST');
+    balloon('🔁 Rematch', 'Warte auf Gegner… beide müssen drücken!');
+  } catch(e) { balloon('⚠️ Fehler', e.message || 'Session abgelaufen — lade neu ein'); }
+}
+
+// ── TIC TAC TOE ──────────────────────────────────────────────────────────────
+function openTTT() {
+  const g = activeGame;
+  setText('ttt-title', `⭕ ${g.players[0].username} vs ${g.players[1].username}`);
+  showEl('ttt-window'); bringToFront('ttt-window');
+  renderTTT(null);
+}
+function renderTTT(result) {
+  const g = activeGame; if (!g) return;
+  const board = document.getElementById('ttt-board');
+  const status = document.getElementById('ttt-status');
+  const syms = ['✕','⭕']; // player index 0=✕ 1=⭕
+  const isMyTurn = g.state.turn === g.myIdx;
+
+  let winCells = [];
+  if (result) {
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    if (result.winner !== undefined) {
+      winCells = wins.find(([a,b,c]) => g.state.board[a]===result.winner && g.state.board[b]===result.winner && g.state.board[c]===result.winner) || [];
+    }
+  }
+
+  board.innerHTML = '';
+  g.state.board.forEach((cell, i) => {
+    const btn = ce('button'); btn.className = 'ttt-cell' + (cell!==null?' taken':'') + (winCells.includes(i)?' win':'');
+    btn.textContent = (cell === 0 || cell === 1) ? syms[cell] : '';
+    if (cell===null && isMyTurn && !result) btn.onclick = () => makeTTTMove(i);
+    board.appendChild(btn);
+  });
+
+  if (result) {
+    const msg = result.draw ? '🤝 Unentschieden!' : result.winner===g.myIdx ? '🏆 Du gewinnst!' : `😅 ${g.players[result.winner].username} gewinnt!`;
+    status.innerHTML = msg + (g.isSolo ? '' : ` <button class="xp-btn" onclick="requestRematch('${g.gameId}')" style="font-size:10px;margin-left:6px">🔁 Rematch</button>`);
+    status.style.color = result.draw ? '#886600' : result.winner===g.myIdx ? '#007700' : '#cc0000';
+    if (!g.isSolo) { window._lastGame = activeGame; window._lastGameId = activeGame.gameId; activeGame = null; }
+    else activeGame = null;
+  } else {
+    status.textContent = isMyTurn ? `${syms[g.myIdx]} Dein Zug!` : `${syms[g.state.turn]} ${g.players[g.state.turn].username} ist dran…`;
+    status.style.color = isMyTurn ? '#007700' : '#888';
+  }
+}
+async function makeTTTMove(cell) {
+  if (!activeGame) return;
+  if (activeGame.isSolo) {
+    // Local solo move
+    if (activeGame.state.turn !== activeGame.myIdx) return;
+    if (activeGame.state.board[cell] !== null) return;
+    activeGame.state.board[cell] = activeGame.myIdx;
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const won = wins.some(([a,b,c]) => activeGame.state.board[a]===activeGame.myIdx && activeGame.state.board[b]===activeGame.myIdx && activeGame.state.board[c]===activeGame.myIdx);
+    const draw = !won && activeGame.state.board.every(c => c !== null);
+    if (won) { renderTTT({ winner: activeGame.myIdx }); activeGame=null; return; }
+    if (draw) { renderTTT({ draw: true }); activeGame=null; return; }
+    activeGame.state.turn = 1; // bot's turn
+    renderTTT(null);
+    // Bot move after short delay
+    setTimeout(() => {
+      if (!activeGame || !activeGame.isSolo) return;
+      const empty = activeGame.state.board.map((v,i)=>v===null?i:-1).filter(i=>i>=0);
+      if (!empty.length) return;
+      // Simple bot: try to win, else block, else random
+      let botCell = -1;
+      for (const c of empty) {
+        activeGame.state.board[c] = 1;
+        if (wins.some(([a,b,cd]) => activeGame.state.board[a]===1 && activeGame.state.board[b]===1 && activeGame.state.board[cd]===1)) { botCell=c; break; }
+        activeGame.state.board[c] = null;
+      }
+      if (botCell < 0) for (const c of empty) {
+        activeGame.state.board[c] = 0;
+        if (wins.some(([a,b,cd]) => activeGame.state.board[a]===0 && activeGame.state.board[b]===0 && activeGame.state.board[cd]===0)) { botCell=c; break; }
+        activeGame.state.board[c] = null;
+      }
+      if (botCell < 0) botCell = empty[Math.floor(Math.random()*empty.length)];
+      activeGame.state.board[botCell] = 1;
+      const botWon = wins.some(([a,b,cd]) => activeGame.state.board[a]===1 && activeGame.state.board[b]===1 && activeGame.state.board[cd]===1);
+      const botDraw = !botWon && activeGame.state.board.every(c => c !== null);
+      activeGame.state.turn = 0;
+      if (botWon) { renderTTT({ winner: 1 }); activeGame=null; }
+      else if (botDraw) { renderTTT({ draw: true }); activeGame=null; }
+      else renderTTT(null);
+    }, 400);
+    return;
+  }
+  try { await api(`/api/games/${activeGame.gameId}/move`,'POST',{ cell }); }
+  catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+
+// ── HANGMAN ──────────────────────────────────────────────────────────────────
+const HM_STAGES = [
+  '        \n        \n        \n        \n        \n        \n        ',
+  '        \n        \n        \n        \n        \n        \n=========',
+  '       |\n       |\n       |\n       |\n       |\n       |\n=========',
+  '  +----+\n       |\n       |\n       |\n       |\n       |\n=========',
+  '  +----+\n  |    |\n  |    |\n       |\n       |\n       |\n=========',
+  '  +----+\n  |    |\n  |    |\n  O    |\n       |\n       |\n=========',
+  '  +----+\n  |    |\n  |    |\n  O    |\n /     |\n       |\n=========',
+  '  +----+\n  |    |\n  |    |\n  O    |\n / \\   |\n       |\n=========',
+  '  +----+\n  |    |\n  |    |\n  O    |\n /|\\   |\n       |\n=========',
+  '  +----+\n  |    |\n  |    |\n  O    |\n /|\\   |\n /     |\n=========',
+  '  +----+\n  |    |\n  |    |\n  O    |\n /|\\   |\n / \\   |\n========='
+];
+function openHangman() {
+  const g = activeGame;
+  setText('hangman-title', `🪢 ${g.players[0].username} vs ${g.players[1].username}`);
+  showEl('hangman-window'); bringToFront('hangman-window');
+  renderHangman(null);
+}
+function renderHangman(result) {
+  const g = activeGame; if (!g) return;
+  const st = g.state;
+  // Word input phase: player 0 must type a word
+  if (st.phase === 'input') {
+    const status = document.getElementById('hangman-status');
+    const keys   = document.getElementById('hangman-keys');
+    const drawing= document.getElementById('hangman-drawing');
+    const word   = document.getElementById('hangman-word');
+    const wrong  = document.getElementById('hangman-wrong');
+    drawing.textContent = HM_STAGES[0];
+    word.textContent = '';
+    wrong.textContent = '';
+    if (g.isSolo) {
+      // Solo: bot already set word in startSoloHangman, skip to guess phase
+      g.state.phase = 'guess';
+      renderHangman(null);
+      return;
+    }
+    if (g.myIdx === 0) {
+      status.textContent = '✏️ Gib ein Wort ein (nur Buchstaben, min. 3):';
+      status.style.color = '#316ac5';
+      keys.innerHTML = `<div style="display:flex;gap:4px;width:100%">
+        <input class="xp-in" id="hm-word-input" type="text" maxlength="20" placeholder="Wort eingeben…"
+          style="flex:1;text-transform:uppercase" onkeydown="if(event.key==='Enter')submitHangmanWord()">
+        <button class="xp-btn def" onclick="submitHangmanWord()">✓</button>
+      </div>`;
+      setTimeout(() => document.getElementById('hm-word-input')?.focus(), 50);
+    } else {
+      status.textContent = `⏳ ${g.players[0].username} gibt ein Wort ein…`;
+      status.style.color = '#888';
+      keys.innerHTML = '';
+    }
+    return;
+  }
+  const isGuesser = g.myIdx === st.guesser;
+  document.getElementById('hangman-drawing').textContent = HM_STAGES[Math.min(st.wrong, 10)];
+  document.getElementById('hangman-word').textContent = st.word.split('').map(c => st.guessed.includes(c)?c:'_').join(' ');
+  const wrongLetters = st.guessed.filter(l => !st.word.includes(l));
+  document.getElementById('hangman-wrong').textContent = wrongLetters.length ? `Falsch: ${wrongLetters.join(' ')}` : '';
+  // Keyboard
+  const keys = document.getElementById('hangman-keys');
+  if (isGuesser && !result) {
+    keys.innerHTML = '';
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => {
+      const btn = ce('button'); btn.className = 'hm-key';
+      const used = st.guessed.includes(l);
+      if (used) { btn.classList.add('used'); btn.classList.add(st.word.includes(l)?'hit':'miss'); }
+      btn.textContent = l;
+      if (!used) btn.onclick = () => makeHangmanMove(l);
+      keys.appendChild(btn);
+    });
+  } else if (!result) {
+    keys.innerHTML = `<div style="font-size:11px;color:#888">${isGuesser?'Dein Zug — wähle einen Buchstaben':'Warte auf '+g.players[st.guesser].username+'…'}</div>`;
+  }
+  const status = document.getElementById('hangman-status');
+  if (result) {
+    const hmMsg = result.winner !== undefined
+      ? (result.winner===g.myIdx ? `🏆 Gewonnen! Wort: ${result.word}` : `😅 Verloren! Wort: ${result.word}`)
+      : (result.loser===g.myIdx ? `😅 Verloren! Wort: ${result.word}` : `🏆 Gewonnen! Wort: ${result.word}`);
+    status.innerHTML = hmMsg + (g.isSolo ? '' : ` <button class="xp-btn" onclick="requestRematch('${g.gameId}')" style="font-size:10px;margin-left:6px">🔁 Rematch</button>`);
+    status.style.color = (result.winner===g.myIdx || (result.loser!==undefined && result.loser!==g.myIdx)) ? '#007700' : '#cc0000';
+    keys.innerHTML='';
+    if (!g.isSolo) { window._lastGame = activeGame; window._lastGameId = activeGame.gameId; activeGame = null; }
+    else activeGame = null;
+  } else {
+    status.textContent = isGuesser ? 'Dein Zug — rate einen Buchstaben!' : `Warte auf ${g.players[st.guesser].username}…`;
+  }
+}
+async function submitHangmanWord() {
+  const inp = document.getElementById('hm-word-input');
+  if (!inp) return;
+  const word = inp.value.trim().toUpperCase();
+  if (word.length < 3 || !/^[A-ZÄÖÜ]+$/.test(word)) {
+    balloon('⚠️ Ungültig', 'Nur Buchstaben, mind. 3 Zeichen');
+    return;
+  }
+  try { await api(`/api/games/${activeGame.gameId}/move`, 'POST', { word }); }
+  catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+async function makeHangmanMove(letter) {
+  if (!activeGame) return;
+  if (activeGame.isSolo) {
+    const st = activeGame.state;
+    const l = letter.toUpperCase();
+    if (st.guessed.includes(l)) return;
+    st.guessed.push(l);
+    if (!st.word.includes(l)) st.wrong++;
+    const won = st.word.split('').every(c => st.guessed.includes(c));
+    const lost = st.wrong >= st.maxWrong;
+    if (won) { renderHangman({ winner: 1, word: st.word }); activeGame=null; }
+    else if (lost) { renderHangman({ loser: 1, word: st.word }); activeGame=null; }
+    else renderHangman(null);
+    return;
+  }
+  try { await api(`/api/games/${activeGame.gameId}/move`,'POST',{ letter }); }
+  catch(e) { balloon('⚠️ Fehler', e.message); }
+}
+
+// ── MINESWEEPER ───────────────────────────────────────────────────────────────
+const MS_ROWS=9, MS_COLS=9, MS_MINES=10;
+let msBoard=[], msFlagged=0, msRevealed=0;
+
+function openMines() { showEl('mines-window'); bringToFront('mines-window'); initMines(); }
+
+function initMines() {
+  clearInterval(minesTimer); minesSeconds=0; minesStarted=false; msGameOver=false;
+  document.getElementById('mines-timer').textContent='000';
+  document.getElementById('mines-face').textContent='🙂';
+  msFlagged=0; msRevealed=0;
+  document.getElementById('mines-count').textContent=String(MS_MINES).padStart(3,'0');
+  // Build board
+  msBoard = Array.from({length:MS_ROWS},()=>Array.from({length:MS_COLS},()=>({mine:false,open:false,flag:false,adj:0})));
+  // Place mines
+  let placed=0;
+  while(placed<MS_MINES){const r=Math.floor(Math.random()*MS_ROWS),c=Math.floor(Math.random()*MS_COLS);if(!msBoard[r][c].mine){msBoard[r][c].mine=true;placed++;}}
+  // Count adj
+  for(let r=0;r<MS_ROWS;r++)for(let c=0;c<MS_COLS;c++)if(!msBoard[r][c].mine)msBoard[r][c].adj=countAdj(r,c);
+  renderMines();
+}
+function countAdj(r,c){let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<MS_ROWS&&nc>=0&&nc<MS_COLS&&msBoard[nr][nc].mine)n++;}return n;}
+function renderMines(){
+  const board=document.getElementById('mines-board');
+  board.style.gridTemplateColumns=`repeat(${MS_COLS},22px)`;
+  board.innerHTML='';
+  for(let r=0;r<MS_ROWS;r++)for(let c=0;c<MS_COLS;c++){
+    const cell=msBoard[r][c];
+    const btn=ce('div'); btn.className='ms-cell';
+    if(cell.open){btn.classList.add('open');if(cell.mine){btn.textContent='💣';btn.classList.add('mine');}else if(cell.adj>0){btn.textContent=cell.adj;btn.classList.add(`ms-${cell.adj}`);}}
+    else if(cell.flag){btn.textContent='🚩';btn.classList.add('flag');}
+    btn.onclick=()=>msClick(r,c);
+    btn.oncontextmenu=(e)=>{e.preventDefault();msFlag(r,c);};
+    board.appendChild(btn);
+  }
+}
+let msGameOver = false;
+function msClick(r,c){
+  if(msGameOver) return;
+  const cell=msBoard[r][c]; if(cell.open||cell.flag)return;
+  if(!minesStarted){minesStarted=true;minesTimer=setInterval(()=>{minesSeconds=Math.min(minesSeconds+1,999);document.getElementById('mines-timer').textContent=String(minesSeconds).padStart(3,'0');},1000);}
+  if(cell.mine){
+    cell.open=true; clearInterval(minesTimer); msGameOver=true;
+    document.getElementById('mines-face').textContent='😵';
+    for(let i=0;i<MS_ROWS;i++)for(let j=0;j<MS_COLS;j++)if(msBoard[i][j].mine)msBoard[i][j].open=true;
+    renderMines(); return;
+  }
+  msReveal(r,c); checkWin(); renderMines();
+}
+function msReveal(r,c){
+  if(r<0||r>=MS_ROWS||c<0||c>=MS_COLS)return;
+  const cell=msBoard[r][c]; if(cell.open||cell.flag||cell.mine)return;
+  cell.open=true; msRevealed++;
+  if(cell.adj===0)for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)msReveal(r+dr,c+dc);
+}
+function msFlag(r,c){
+  const cell=msBoard[r][c]; if(cell.open)return;
+  cell.flag=!cell.flag; msFlagged+=cell.flag?1:-1;
+  document.getElementById('mines-count').textContent=String(Math.max(0,MS_MINES-msFlagged)).padStart(3,'0');
+  renderMines();
+}
+function checkWin(){if(msRevealed===MS_ROWS*MS_COLS-MS_MINES){clearInterval(minesTimer);msGameOver=true;document.getElementById('mines-face').textContent='😎';msSaveScore(minesSeconds);balloon('🎉 Gewonnen!',`Minesweeper in ${minesSeconds}s gelöst! 🏆`);showMsScores();}}
+
+
+function showPatchNotes() {
+  if (isMobile()) { openSheet('patches-window'); } else { showEl('patches-window'); bringToFront('patches-window'); }
+}
+function inviteDmUserToGame() {
+  if (!curDmUserId) return;
+  // username stored on button data attr
+  const btn = document.getElementById('dm-game-btn');
+  const username = btn?.dataset.username || dmUsers.find(x=>x.id===curDmUserId)?.username || '?';
+  inviteToGame(curDmUserId, username);
+}
+
+// ── Window Dragging ────────────────────────────────────────────────────────
+(function() {
+  document.addEventListener('mousedown', e => {
+    const tb = e.target.closest('.xw-tb');
+    if (!tb) return;
+    const win = tb.closest('.xw');
+    if (!win || win.id === 'main-window') return;
+    bringToFront(win.id);
+    const startX = e.clientX - win.offsetLeft;
+    const startY = e.clientY - win.offsetTop;
+    const onMove = e2 => {
+      win.style.left = Math.max(0, e2.clientX - startX) + 'px';
+      win.style.top  = Math.max(0, e2.clientY - startY) + 'px';
+    };
+    const onUp = () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup',   onUp);
+  });
+})();
+
+// ── Minesweeper Scoreboard ─────────────────────────────────────────────────
+let msScores = [];
+loadMsScores();  // load on startup
+
+async function msSaveScore(seconds) {
+  try {
+    await api('/api/scores/mines','POST',{ time: seconds });
+    await loadMsScores();
+  } catch {}
+}
+async function loadMsScores() {
+  try { msScores = await api('/api/scores/mines'); } catch { msScores=[]; }
+}
+
+function showMsScores() {
+  const win = document.getElementById('ms-scores-window');
+  showEl('ms-scores-window'); bringToFront('ms-scores-window');
+  const list = document.getElementById('ms-scores-list');
+  if (!msScores.length) { list.innerHTML = '<div style="padding:16px;color:#888;text-align:center">Noch keine Scores</div>'; return; }
+  list.innerHTML = msScores.map((s,i) =>
+    `<div style="padding:5px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #e0ddd8;font-size:11px">
+      <span style="width:16px;color:#888;font-size:10px">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1+'.'}</span>
+      <span style="font-weight:bold;color:#0a246a;min-width:36px">${String(s.time).padStart(3,'0')}s</span>
+      <span style="flex:1;color:#333">${esc(s.user||'?')}</span>
+      <span style="color:#aaa;font-size:10px">${s.date}</span>
+    </div>`
+  ).join('');
+}
+
+
+// ── Patch Notes ────────────────────────────────────────────────────────────
+function showPatchNotes() {
+  if (isMobile()) { openSheet('patchnotes-window'); }
+  else { showEl('patchnotes-window'); bringToFront('patchnotes-window'); }
+}
+
+// ── DM Game Invite ─────────────────────────────────────────────────────────
+async function inviteCurrentDmToGame() {
+  if (!curDmUserId) return;
+  const u = dmUsers.find(x => x.id === curDmUserId);
+  if (!u) return;
+  inviteToGame(curDmUserId, u.username);
+}
+
+
+
+// ══ 2048 ═════════════════════════════════════════════════════════════════════
+let g2048 = { board: [], score: 0, best: 0, over: false };
+let g2048Scores = [];
+load2048Scores();
+
+async function save2048Score(score) {
+  try {
+    await api('/api/scores/2048','POST',{ score });
+    await load2048Scores();
+  } catch {}
+}
+async function load2048Scores() {
+  try { g2048Scores = await api('/api/scores/2048'); } catch { g2048Scores=[]; }
+}
+
+function show2048Scores() {
+  const win = document.getElementById('g2048-scores-window');
+  showEl('g2048-scores-window'); bringToFront('g2048-scores-window');
+  const list = document.getElementById('g2048-scores-list');
+  if (!g2048Scores.length) { list.innerHTML='<div style="padding:16px;color:#888;text-align:center">Noch keine Scores</div>'; return; }
+  list.innerHTML = g2048Scores.map((s,i) =>
+    `<div style="padding:5px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #e0ddd8;font-size:11px">
+      <span style="width:16px;color:#888;font-size:10px">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1+'.'}</span>
+      <span style="font-weight:bold;color:#0a246a;min-width:50px">${s.score.toLocaleString('de-CH')}</span>
+      <span style="flex:1;color:#333">${esc(s.user||'?')}</span>
+      <span style="color:#aaa;font-size:10px">${s.date}</span>
+    </div>`
+  ).join('');
+}
+
+function open2048() {
+  showEl('g2048-window'); bringToFront('g2048-window');
+  g2048.best = parseInt(localStorage.getItem('2048_best') || '0');
+  document.getElementById('g2048-best').textContent = g2048.best;
+  init2048();
+}
+
+function init2048() {
+  g2048.board = Array(4).fill(null).map(() => Array(4).fill(0));
+  g2048.score = 0; g2048.over = false; g2048.won2048 = false;
+  addTile2048(); addTile2048();
+  render2048();
+}
+
+function addTile2048() {
+  const empty = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++)
+    if (g2048.board[r][c] === 0) empty.push([r, c]);
+  if (!empty.length) return;
+  const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+  g2048.board[r][c] = Math.random() < 0.9 ? 2 : 4;
+}
+
+function render2048() {
+  const board = document.getElementById('g2048-board'); if (!board) return;
+  document.getElementById('g2048-score').textContent = g2048.score;
+  document.getElementById('g2048-best').textContent  = g2048.best;
+  board.innerHTML = '';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    const val = g2048.board[r][c];
+    const cell = ce('div');
+    const cls = val === 0 ? '' : val > 2048 ? 'tbig' : `t${val}`;
+    cell.className = `g2048-cell ${cls}`;
+    cell.textContent = val || '';
+    board.appendChild(cell);
+  }
+}
+
+// ── Move logic
+function move2048(dir) {
+  if (g2048.over) return;
+  const b = g2048.board;
+  let moved = false;
+
+  function slide(row) {
+    // Remove zeros
+    let r = row.filter(v => v);
+    // Merge
+    for (let i = 0; i < r.length - 1; i++) {
+      if (r[i] === r[i+1]) {
+        const merged = r[i] * 2;
+        g2048.score += merged;
+        r[i] = merged; r.splice(i+1, 1);
+        if (g2048.score > g2048.best) {
+          g2048.best = g2048.score;
+          localStorage.setItem('2048_best', g2048.best);
+        }
+      }
+    }
+    // Pad with zeros
+    while (r.length < 4) r.push(0);
+    return r;
+  }
+
+  // Rotate board for direction processing
+  let rows;
+  if (dir === 'left') {
+    for (let r = 0; r < 4; r++) {
+      const s = slide(b[r]);
+      if (s.join() !== b[r].join()) moved = true;
+      b[r] = s;
+    }
+  } else if (dir === 'right') {
+    for (let r = 0; r < 4; r++) {
+      const s = slide([...b[r]].reverse()).reverse();
+      if (s.join() !== b[r].join()) moved = true;
+      b[r] = s;
+    }
+  } else if (dir === 'up') {
+    for (let c = 0; c < 4; c++) {
+      const col = [b[0][c],b[1][c],b[2][c],b[3][c]];
+      const s = slide(col);
+      for (let r = 0; r < 4; r++) { if (b[r][c] !== s[r]) moved = true; b[r][c] = s[r]; }
+    }
+  } else if (dir === 'down') {
+    for (let c = 0; c < 4; c++) {
+      const col = [b[0][c],b[1][c],b[2][c],b[3][c]];
+      const s = slide([...col].reverse()).reverse();
+      for (let r = 0; r < 4; r++) { if (b[r][c] !== s[r]) moved = true; b[r][c] = s[r]; }
+    }
+  }
+
+  if (moved) {
+    addTile2048();
+    render2048();
+    // Check 2048 milestone (only show once)
+    if (!g2048.won2048 && g2048.board.some(row => row.includes(2048))) {
+      g2048.won2048 = true;
+      setTimeout(() => balloon('🏆 2048 erreicht!', `Score: ${g2048.score} — Weiterspielen! 🎉`), 200);
+    }
+    // Game over only when no moves possible
+    if (isOver2048()) {
+      g2048.over = true;
+      save2048Score(g2048.score);
+      setTimeout(() => { balloon('🔢 Game Over!', `Score: ${g2048.score} — Neues Spiel mit 🔄`); show2048Scores(); }, 200);
+    }
+  }
+}
+
+function isOver2048() {
+  const b = g2048.board;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    if (b[r][c] === 0) return false;
+    if (c < 3 && b[r][c] === b[r][c+1]) return false;
+    if (r < 3 && b[r][c] === b[r+1][c]) return false;
+  }
+  return true;
+}
+
+// ── Keyboard
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('g2048-window') ||
+      document.getElementById('g2048-window').style.display === 'none') return;
+  const map = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down' };
+  if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
+});
+
+// ── Touch / Swipe
+(function() {
+  let tx = 0, ty = 0;
+  document.addEventListener('touchstart', e => {
+    const board = document.getElementById('g2048-board');
+    if (!board || !board.contains(e.target)) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const board = document.getElementById('g2048-board');
+    if (!board || !board.contains(e.changedTouches[0].target)) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+    if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? 'right' : 'left');
+    else move2048(dy > 0 ? 'down' : 'up');
+  }, { passive: true });
+})();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ══ SCHIFFE VERSENKEN ════════════════════════════════════════════════════════
+const SHIPS_FLEET = [5,4,3,3,2]; // carrier, battleship, cruiser, sub, destroyer
+const SHIPS_NAMES = ['Flugzeugträger','Schlachtschiff','Kreuzer','U-Boot','Zerstörer'];
+let shipsState = {};
+
+function openShipsSolo() {
+  shipsSetup = { grid: Array(10).fill(null).map(()=>Array(10).fill(0)), fleet:[...SHIPS_FLEET], currentShip:0, horizontal:true };
+  document.getElementById('ships-title').textContent = '🚢 Schiffe versenken — Solo';
+  showEl('ships-window'); bringToFront('ships-window');
+  initShipsSolo();
+}
+
+function initShipsSolo() {
+  // Start with placement phase
+  shipsSetup = { grid: Array(10).fill(null).map(()=>Array(10).fill(0)), fleet:[...SHIPS_FLEET], currentShip:0, horizontal:true };
+  ['ships-phase-solo','ships-phase-battle','ships-phase-wait'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('ships-phase-setup').style.display='';
+  document.getElementById('ships-ready-btn').style.display='none';
+  document.getElementById('ships-ready-btn').onclick = startShipsSoloGame;
+  renderShipsSetup();
+}
+
+function startShipsSoloGame() {
+  const botGrid = Array(10).fill(null).map(()=>Array(10).fill(0));
+  placeShipsRandom(botGrid);
+  shipsState = {
+    mode:'solo', myGrid: shipsSetup.grid, botGrid,
+    myShots: Array(10).fill(null).map(()=>Array(10).fill(0)),
+    botShots: Array(10).fill(null).map(()=>Array(10).fill(0)),
+    myTurn: true, over: false,
+    myShipsLeft: SHIPS_FLEET.reduce((a,b)=>a+b,0),
+    botShipsLeft: SHIPS_FLEET.reduce((a,b)=>a+b,0)
+  };
+  document.getElementById('ships-phase-setup').style.display='none';
+  document.getElementById('ships-phase-solo').style.display='';
+  renderShipsSolo();
+}
+
+function placeShipsRandom(grid) {
+  for (const size of SHIPS_FLEET) {
+    let placed = false;
+    while (!placed) {
+      const horiz = Math.random() < 0.5;
+      const r = Math.floor(Math.random()*(10-(horiz?0:size)));
+      const c = Math.floor(Math.random()*(10-(horiz?size:0)));
+      let ok = true;
+      for (let i=0;i<size;i++) {
+        const nr=r+(horiz?0:i), nc=c+(horiz?i:0);
+        if (nr>=10||nc>=10||grid[nr][nc]) { ok=false; break; }
+      }
+      if (ok) {
+        for (let i=0;i<size;i++) { grid[r+(horiz?0:i)][c+(horiz?i:0)]=size; }
+        placed=true;
+      }
+    }
+  }
+}
+
+function renderShipsSolo() {
+  const st = shipsState;
+  renderShipsGrid('ships-solo-enemy', st.myShots, st.botGrid, true, st.myTurn&&!st.over, (r,c)=>shipsShootSolo(r,c));
+  renderShipsGrid('ships-solo-my',    st.botShots, st.myGrid, false, false, null);
+  const statusEl = document.getElementById('ships-solo-status');
+  if (st.over) {
+    statusEl.textContent = st.winner==='player' ? '🏆 Du gewinnst!' : '😅 Bot gewinnt!';
+  } else {
+    statusEl.textContent = st.myTurn ? '👆 Dein Zug — klicke auf Bot-Feld!' : '⏳ Bot schiesst…';
+  }
+}
+
+function renderShipsGrid(id, shots, ships, hideShips, clickable, onClick) {
+  const el = document.getElementById(id); if (!el) return;
+  if (!shots || !ships) return;
+  el.style.display = 'inline-grid';
+  el.style.gridTemplateColumns = 'repeat(10,28px)';
+  el.style.gap = '2px';
+  el.innerHTML = '';
+  for (let r=0;r<10;r++) for (let c=0;c<10;c++) {
+    const cell = ce('div'); cell.className='sc';
+    const shot = shots[r][c]; // 0=none,1=miss,2=hit
+    const hasShip = ships[r][c] > 0;
+    if (shot===1) { cell.className='sc miss'; cell.textContent='·'; }
+    else if (shot===2) { cell.className='sc hit'; cell.textContent='💥'; }
+    else if (!hideShips && hasShip) { cell.className='sc ship'; }
+    else { cell.className='sc water'; }
+    if (clickable && shot===0) {
+      cell.onclick = () => onClick(r,c);
+      cell.onmouseenter = () => { if(!shot) cell.classList.add('hover'); };
+      cell.onmouseleave = () => cell.classList.remove('hover');
+    }
+    el.appendChild(cell);
+  }
+}
+
+function shipsShootSolo(r,c) {
+  const st = shipsState;
+  if (!st.myTurn || st.over || st.myShots[r][c]) return;
+  const hit = st.botGrid[r][c] > 0;
+  st.myShots[r][c] = hit ? 2 : 1;
+  if (hit) { st.botShipsLeft--; if (st.botShipsLeft<=0) { st.over=true; st.winner='player'; renderShipsSolo(); return; } }
+  if (!hit) st.myTurn = false;
+  renderShipsSolo();
+  if (!hit) setTimeout(botShootSolo, 600);
+}
+
+function botShootSolo() {
+  const st = shipsState;
+  if (!st.botQ) st.botQ = [];       // target queue after a hit
+  if (!st.botLine) st.botLine = []; // current run of hits (for direction)
+
+  // Remove cells already shot from queue
+  st.botQ = st.botQ.filter(([r,c]) => !st.botShots[r][c]);
+
+  let r, c;
+  if (st.botQ.length > 0) {
+    // TARGET mode: prefer cells along detected axis
+    let pick = st.botQ[0];
+    if (st.botLine.length >= 2) {
+      const horiz = st.botLine[0][0] === st.botLine[1][0];
+      const axial = st.botQ.find(([tr,tc]) => horiz ? tr===st.botLine[0][0] : tc===st.botLine[0][1]);
+      if (axial) pick = axial;
+    }
+    [r,c] = pick;
+    st.botQ = st.botQ.filter(([tr,tc]) => !(tr===r && tc===c));
+  } else {
+    // HUNT mode: checkerboard pattern (hits any ship of size ≥ 2 with half the shots)
+    const pool = [];
+    for (let i=0;i<10;i++) for (let j=0;j<10;j++)
+      if (!st.botShots[i][j] && (i+j)%2===0) pool.push([i,j]);
+    // Fall back to odd cells if board nearly clear
+    if (!pool.length) for (let i=0;i<10;i++) for (let j=0;j<10;j++)
+      if (!st.botShots[i][j]) pool.push([i,j]);
+    [r,c] = pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  const hit = st.myGrid[r][c] > 0;
+  st.botShots[r][c] = hit ? 2 : 1;
+
+  if (hit) {
+    st.botLine.push([r,c]);
+    // Queue unshot neighbours
+    for (const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+      const nr=r+dr, nc=c+dc;
+      if (nr>=0&&nr<10&&nc>=0&&nc<10&&!st.botShots[nr][nc]&&!st.botQ.some(([a,b])=>a===nr&&b===nc))
+        st.botQ.push([nr,nc]);
+    }
+    st.myShipsLeft--;
+    if (st.myShipsLeft<=0) { st.over=true; st.winner='bot'; renderShipsSolo(); return; }
+  } else {
+    // Miss with empty queue → ship was sunk, reset hit run
+    if (st.botQ.length===0) st.botLine = [];
+  }
+
+  st.myTurn = !hit;
+  renderShipsSolo();
+  if (!st.myTurn) setTimeout(botShootSolo, 600);
+}
+
+// ── Multiplayer Battleship ────────────────────────────────────────────────────
+// Uses same invite/game system with type 'ships'
+// Setup phase: each player places ships, then battle begins
+
+let shipsSetup = { grid:null, fleet:[], currentShip:0, horizontal:true };
+
+function openShipsMP(gameData) {
+  document.getElementById('ships-title').textContent = `🚢 ${gameData.players[0].username} vs ${gameData.players[1].username}`;
+  if (activeGame && isVisible('ships-window')) return; // Fenster bereits offen — nicht resetten, Spieler könnte schon Schiffe gesetzt haben
+  const myIdx = gameData.players.findIndex(p=>p.id===me.id);
+  activeGame = { gameId:gameData.gameId, gameType:'ships', myIdx, players:gameData.players, state:gameData.state, isMP:true };
+  showEl('ships-window'); bringToFront('ships-window');
+  ['ships-phase-setup','ships-phase-battle','ships-phase-wait','ships-phase-solo'].forEach(id=>document.getElementById(id).style.display='none');
+  shipsSetup = { grid:Array(10).fill(null).map(()=>Array(10).fill(0)), fleet:[...SHIPS_FLEET], currentShip:0, horizontal:true };
+  document.getElementById('ships-ready-btn').onclick = shipsReady;
+  document.getElementById('ships-phase-setup').style.display='';
+  renderShipsSetup();
+}
+
+function renderShipsSetup() {
+  const msg = document.getElementById('ships-setup-msg');
+  const readyBtn = document.getElementById('ships-ready-btn');
+  const fleetBtns = document.getElementById('ships-fleet-btns');
+  const idx = shipsSetup.currentShip;
+  if (idx >= SHIPS_FLEET.length) {
+    msg.textContent = '✅ Alle Schiffe platziert!';
+    readyBtn.style.display='';
+  } else {
+    const names=['Flugzeugträger (5)','Schlachtschiff (4)','Kreuzer (3)','U-Boot (3)','Zerstörer (2)'];
+    msg.innerHTML = `Platziere: <strong>${names[idx]}</strong> — <kbd>R</kbd> dreht`;
+    readyBtn.style.display='none';
+  }
+  // Grid with hover preview
+  const gridEl = document.getElementById('ships-own-grid');
+  gridEl.innerHTML = '';
+  const g = ce('div'); g.style.cssText='display:inline-grid;gap:2px;grid-template-columns:repeat(10,28px)';
+  for (let r=0;r<10;r++) for (let c=0;c<10;c++) {
+    const cell=ce('div'); cell.className='sc '+(shipsSetup.grid[r][c]?'ship':'water');
+    cell.dataset.r=r; cell.dataset.c=c;
+    if (idx < SHIPS_FLEET.length) {
+      cell.onclick=()=>{ placeShipSetup(r,c); };
+      cell.onmouseenter=()=>highlightShipPreview(r,c);
+      cell.onmouseleave=()=>clearShipPreview();
+    }
+    g.appendChild(cell);
+  }
+  gridEl.appendChild(g);
+}
+
+function placeShipSetup(r,c) {
+  const idx=shipsSetup.currentShip;
+  if (idx>=SHIPS_FLEET.length) return;
+  const size=SHIPS_FLEET[idx];
+  const h=shipsSetup.horizontal;
+  for (let i=0;i<size;i++) {
+    const nr=r+(h?0:i),nc=c+(h?i:0);
+    if (nr>=10||nc>=10||shipsSetup.grid[nr][nc]) return;
+  }
+  for (let i=0;i<size;i++) { shipsSetup.grid[r+(h?0:i)][c+(h?i:0)]=size; }
+  shipsSetup.currentShip++;
+  renderShipsSetup();
+}
+function highlightShipPreview(r,c) {
+  clearShipPreview();
+  const idx=shipsSetup.currentShip; if(idx>=SHIPS_FLEET.length) return;
+  const size=SHIPS_FLEET[idx], h=shipsSetup.horizontal;
+  for(let i=0;i<size;i++){
+    const nr=r+(h?0:i),nc=c+(h?i:0);
+    if(nr>=10||nc>=10) continue;
+    const cell=document.querySelector(`#ships-own-grid .sc[data-r="${nr}"][data-c="${nc}"]`);
+    if(cell&&!shipsSetup.grid[nr][nc]) cell.style.background='rgba(100,200,100,.5)';
+  }
+}
+function clearShipPreview(){
+  document.querySelectorAll('#ships-own-grid .sc').forEach(c=>{if(!shipsSetup.grid[c.dataset.r]?.[c.dataset.c])c.style.background='';});
+}
+
+// Keyboard rotate
+document.addEventListener('keydown',e=>{ if(e.key==='r'||e.key==='R') { shipsSetup.horizontal=!shipsSetup.horizontal; renderShipsSetup(); } });
+
+async function shipsReady() {
+  try {
+    await api(`/api/games/${activeGame.gameId}/move`,'POST',{ grid: shipsSetup.grid });
+    document.getElementById('ships-phase-setup').style.display='none';
+    document.getElementById('ships-phase-wait').style.display='';
+    document.getElementById('ships-wait-msg').textContent='Warte auf Gegner…';
+  } catch(e) { balloon('⚠️ Fehler',e.message); }
+}
+
+function renderShipsMP(result) {
+  const ag=activeGame; if(!ag) return;
+  const st=ag.state;
+  if (st.phase === 'setup') return; // noch nicht beide bereit — setup/wait screen unangetastet lassen
+  ['ships-phase-setup','ships-phase-wait','ships-phase-solo'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('ships-phase-battle').style.display='';
+  const myIdx=ag.myIdx;
+  document.getElementById('ships-opp-label').textContent=ag.players[1-myIdx].username;
+  // My shots on enemy
+  renderShipsGrid('ships-enemy-grid', st.shots?.[myIdx]||[], st.grids?.[1-myIdx]||[], true, st.currentPlayer===myIdx&&!result, (r,c)=>shootShipsMP(r,c));
+  // Enemy shots on me
+  renderShipsGrid('ships-my-grid', st.shots?.[1-myIdx]||[], st.grids?.[myIdx]||[], false, false, null);
+  const statusEl=document.getElementById('ships-status');
+  if (result) {
+    const won=result.winner===myIdx;
+    statusEl.innerHTML=(won?'🏆 Du gewinnst!':'😅 '+ag.players[1-myIdx].username+' gewinnt!')
+      +` <button class="xp-btn" onclick="requestRematch('${ag.gameId}')" style="font-size:10px;margin-left:6px">🔁 Rematch</button>`;
+    window._lastGame=activeGame; window._lastGameId=ag.gameId; activeGame=null;
+  } else {
+    statusEl.textContent=st.currentPlayer===myIdx?'👆 Dein Zug — schiesse auf Gegner!':'⏳ '+ag.players[1-myIdx].username+' schiesst…';
+  }
+}
+
+async function shootShipsMP(r,c) {
+  if (!activeGame) return;
+  try { await api(`/api/games/${activeGame.gameId}/move`,'POST',{ r,c }); }
+  catch(e) { balloon('⚠️ Fehler',e.message); }
+}
+
+
+
+
+
+</script>
+</body>
+</html>

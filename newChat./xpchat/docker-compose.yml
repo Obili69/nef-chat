@@ -1,0 +1,47 @@
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: nef-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-nefchat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nefchat}
+      POSTGRES_DB:       ${POSTGRES_DB:-nefchat}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nefchat} -d ${POSTGRES_DB:-nefchat}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Not exposed to host by default — only app container can reach it
+    expose:
+      - "5432"
+
+  # ── NEF-Chat App ────────────────────────────────────────────────────────────
+  app:
+    build: .
+    container_name: nef-chat
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT:           3000
+      DATABASE_URL:   postgresql://${POSTGRES_USER:-nefchat}:${POSTGRES_PASSWORD:-nefchat}@postgres:5432/${POSTGRES_DB:-nefchat}
+      JWT_SECRET:     ${JWT_SECRET:-CHANGE_ME_USE_INSTALL_SCRIPT}
+      VAPID_PUBLIC:   ${VAPID_PUBLIC:-}
+      VAPID_PRIVATE:  ${VAPID_PRIVATE:-}
+      VAPID_SUBJECT:  ${VAPID_SUBJECT:-mailto:admin@localhost}
+      GIPHY_API_KEY:  ${GIPHY_API_KEY:-}
+      CLAUDE_API_KEY: ${CLAUDE_API_KEY:-}
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    volumes:
+      - uploads:/app/public/uploads
+
+volumes:
+  postgres_data:
+  uploads:
